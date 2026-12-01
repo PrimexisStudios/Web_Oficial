@@ -1,0 +1,461 @@
+---
+import { PLUGINS } from '../data/plugins';
+import PhIcon from './PhIcon.astro';
+
+interface ShowcaseCard {
+  slug: string;
+  name: string;
+  shortName: string;
+  category: string;
+  version: string;
+  image: string;
+  imageAlt: string;
+  wikiHref: string;
+  isTeaser?: boolean;
+}
+
+const cards: ShowcaseCard[] = [
+  ...PLUGINS.map((plugin) => ({
+    slug: plugin.slug,
+    name: plugin.name,
+    shortName: plugin.name.replace('Primexis ', ''),
+    category: plugin.category,
+    version: `v${plugin.version}`,
+    image: plugin.image,
+    imageAlt: plugin.imageAlt,
+    wikiHref: plugin.wikiEntry,
+  })),
+  {
+    slug: 'roadmap',
+    name: 'Próximo lanzamiento',
+    shortName: 'Próximo',
+    category: 'En desarrollo',
+    version: 'Pronto',
+    image: '/images/primexis-ant-mark.jpg',
+    imageAlt: 'Emblema hormiga constructora de Primexis Studios',
+    wikiHref: '/wiki',
+    isTeaser: true,
+  },
+];
+
+const milestonePositions = ['16%', '50%', '84%'];
+---
+
+<section
+  id="plugins"
+  aria-labelledby="plugins-heading"
+  class="relative border-t border-[#1e2c42] bg-[#080d14]/75 py-16 lg:min-h-dvh lg:py-0 flex flex-col justify-center overflow-hidden"
+>
+  <div class="mx-auto w-full max-w-6xl px-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[#2ee6c5]">Suite oficial</p>
+        <h2
+          id="plugins-heading"
+          class="mt-2 text-3xl font-bold tracking-tight text-white md:text-5xl"
+        >
+          Nuestros plugins
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span id="work-counter" class="font-mono text-sm font-semibold text-[#2ee6c5] tabular-nums">
+          01 / 0{cards.length}
+        </span>
+        <a
+          href="/plugins"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-sm font-semibold text-white transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+        >
+          <span>Ver catálogo</span>
+          <PhIcon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sendero animado de la hormiga guía -->
+  <div id="ant-guide-stage" class="mx-auto mt-6 w-full max-w-6xl px-6">
+    <div id="ant-track-inner" class="relative flex h-14 items-center">
+      <!-- Linea punteada base e iluminacion aguamarina -->
+      <svg
+        viewBox="0 0 1000 32"
+        preserveAspectRatio="none"
+        class="pointer-events-none h-8 w-full overflow-visible"
+        aria-hidden="true"
+      >
+        <line
+          x1="0"
+          y1="16"
+          x2="1000"
+          y2="16"
+          stroke="#1e2c42"
+          stroke-width="2"
+          stroke-dasharray="5 8"
+        />
+        <line
+          id="ant-trail-active"
+          x1="0"
+          y1="16"
+          x2="1000"
+          y2="16"
+          stroke="#2ee6c5"
+          stroke-width="2"
+        />
+      </svg>
+
+      <!-- Hitos romboidales por proyecto -->
+      {
+        cards.map((card, idx) => (
+          <div
+            data-work-milestone={idx}
+            style={`left: ${milestonePositions[idx]}`}
+            class="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
+          >
+            <span
+              data-milestone-node
+              class:list={[
+                'h-3 w-3 rotate-45 rounded-xs border transition-colors duration-300',
+                idx === 0
+                  ? 'border-[#2ee6c5] bg-[#2ee6c5]'
+                  : 'border-[#2d405e] bg-[#080d14]',
+              ]}
+            />
+            <span
+              data-milestone-label
+              class:list={[
+                'mt-3 hidden whitespace-nowrap font-mono text-xs transition-colors duration-300 sm:block',
+                idx === 0 ? 'font-semibold text-[#2ee6c5]' : 'text-[#71717a]',
+              ]}
+            >
+              0{idx + 1} · {card.shortName}
+            </span>
+          </div>
+        ))
+      }
+
+      <!-- Hormiga constructora articulada que camina sobre el riel -->
+      <div
+        id="scroll-guide-ant"
+        aria-hidden="true"
+        class="pointer-events-none absolute left-0 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+      >
+        <svg width="64" height="36" viewBox="0 0 64 36" fill="none">
+          <!-- Patas grupo A -->
+          <g class="ant-legs-a" style="transform-origin: 28px 19px;">
+            <path d="M22 19 L17 28 L13 31" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M35 19 L37 28 L41 31" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Patas grupo B -->
+          <g class="ant-legs-b" style="transform-origin: 29px 19px;">
+            <path d="M28 19 L27 29 L24 31" stroke="#9b9b9b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M32 18 L39 24 L44 23" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Abdomen poligonal -->
+          <polygon points="6,17 13,11 22,14 21,21 12,23" fill="#e4e4e7" />
+          <polygon points="13,11 22,14 16,17" fill="#ffffff" />
+          <!-- Torax -->
+          <polygon points="23,16 28,12 34,16 29,20" fill="#ffffff" />
+          <!-- Cabeza y antenas -->
+          <polygon points="35,14 41,10 47,15 41,19" fill="#ffffff" />
+          <circle cx="42" cy="14" r="1.2" fill="#080d14" />
+          <path d="M40 10 L42 4 L47 3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M43 11 L47 6 L51 6" stroke="#9b9b9b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Cubo isometrico aguamarina transportado -->
+          <g transform="translate(50, 17)">
+            <polygon points="0,-6 6,-3 0,0 -6,-3" fill="#2ee6c5" />
+            <polygon points="-6,-3 0,0 0,7 -6,4" fill="#1aa38b" />
+            <polygon points="0,0 6,-3 6,4 0,7" fill="#5ff5da" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carrusel horizontal conducido por scroll -->
+  <div id="plugins-rail-wrap" class="mt-8 w-full will-change-transform">
+    <div
+      id="plugins-rail-viewport"
+      class="relative w-full overflow-x-auto lg:overflow-hidden snap-x snap-mandatory lg:snap-none"
+    >
+      <div class="mx-auto max-w-6xl px-6">
+        <div
+          id="plugins-rail"
+          class="flex gap-6 pb-4 lg:pb-0 will-change-transform"
+        >
+          {
+            cards.map((card, idx) => (
+              <article
+                data-work-card
+                data-index={idx}
+                data-wiki-href={card.wikiHref}
+                data-active={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'work-depth-card group snap-center relative w-[84vw] md:w-[74vw] lg:w-[68vw] max-w-[900px] shrink-0 h-[400px] md:h-[460px] overflow-hidden rounded-3xl border cursor-pointer',
+                  card.isTeaser
+                    ? 'border-dashed border-[#2d405e] bg-[#0e1522]'
+                    : 'border-[#1e2c42] bg-[#0e1522] hover:border-[#2ee6c5]/70',
+                ]}
+              >
+                {card.isTeaser ? (
+                  <div class="flex h-full w-full items-center justify-center bg-[#0b1722] p-8">
+                    <img
+                      src={card.image}
+                      alt={card.imageAlt}
+                      width="240"
+                      height="240"
+                      loading="lazy"
+                      class="h-40 w-40 rounded-2xl object-cover mix-blend-screen transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={card.image}
+                    alt={card.imageAlt}
+                    width="960"
+                    height="640"
+                    loading="lazy"
+                    class="absolute inset-0 h-full w-full object-cover grayscale brightness-90 contrast-105 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0 group-hover:brightness-100 group-hover:contrast-100 group-hover:scale-[1.04]"
+                  />
+                )}
+
+                <!-- Degradado de contraste inferior -->
+                <div class="plugin-card-shade pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+                <!-- Atenuacion para tarjetas laterales -->
+                <div
+                  data-card-dim
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 bg-[#080d14] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                ></div>
+
+                <!-- Insignia superior derecha -->
+                <div class="pointer-events-none absolute right-6 top-6 z-10">
+                  <span class="rounded-lg border border-[#1e2c42] bg-[#080d14]/85 px-2.5 py-1 font-mono text-xs text-[#2ee6c5]">
+                    {card.version}
+                  </span>
+                </div>
+
+                <!-- Pie visual limpio y directo -->
+                <div class="absolute inset-x-6 bottom-6 z-10 flex items-end justify-between gap-4">
+                  <div class="min-w-0">
+                    <p class="font-mono text-xs text-[#2ee6c5]">{card.category}</p>
+                    <h3 class="mt-1 truncate text-3xl font-bold tracking-tight text-white md:text-5xl">
+                      {card.name}
+                    </h3>
+                  </div>
+
+                  <a
+                    href={card.wikiHref}
+                    class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#2ee6c5] active:scale-[0.98]"
+                  >
+                    <span>Abrir wiki</span>
+                    <PhIcon name="arrow-up-right" size={15} />
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plugin-card-shade {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 13, 20, 0) 26%,
+      rgba(8, 13, 20, 0.56) 64%,
+      rgba(8, 13, 20, 0.92) 100%
+    );
+  }
+
+  .work-depth-card {
+    transition:
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  @media (min-width: 1024px) {
+    .work-depth-card {
+      transform: scale(0.94);
+    }
+
+    .work-depth-card[data-active='true'] {
+      transform: scale(1);
+      border-color: rgba(46, 230, 197, 0.55);
+    }
+  }
+
+  [data-work-card] [data-card-dim] {
+    opacity: 0.48;
+  }
+
+  [data-work-card][data-active='true'] [data-card-dim] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-depth-card {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.getElementById('plugins');
+  const railWrap = document.getElementById('plugins-rail-wrap');
+  const viewport = document.getElementById('plugins-rail-viewport');
+  const rail = document.getElementById('plugins-rail');
+  const trackInner = document.getElementById('ant-track-inner');
+  const trailActive = document.getElementById('ant-trail-active') as SVGLineElement | null;
+  const guideAnt = document.getElementById('scroll-guide-ant');
+  const cards = Array.from(document.querySelectorAll('[data-work-card]')) as HTMLElement[];
+  const milestones = Array.from(document.querySelectorAll('[data-work-milestone]')) as HTMLElement[];
+  const counterEl = document.getElementById('work-counter');
+
+  let activeIndex = 0;
+
+  function setActiveStep(nextIdx: number) {
+    activeIndex = nextIdx;
+    if (counterEl) {
+      counterEl.textContent = `0${nextIdx + 1} / 0${cards.length}`;
+    }
+    cards.forEach((card, idx) => {
+      card.setAttribute('data-active', idx === nextIdx ? 'true' : 'false');
+    });
+    milestones.forEach((ms, idx) => {
+      const node = ms.querySelector('[data-milestone-node]');
+      const label = ms.querySelector('[data-milestone-label]');
+      const reached = idx <= nextIdx;
+      const focused = idx === nextIdx;
+      if (node) {
+        node.className = reached
+          ? 'h-3 w-3 rotate-45 rounded-xs border transition-colors duration-300 border-[#2ee6c5] bg-[#2ee6c5]'
+          : 'h-3 w-3 rotate-45 rounded-xs border transition-colors duration-300 border-[#2d405e] bg-[#080d14]';
+      }
+      if (label) {
+        label.className = focused
+          ? 'mt-3 hidden whitespace-nowrap font-mono text-xs transition-colors duration-300 sm:block font-semibold text-[#2ee6c5]'
+          : reached
+            ? 'mt-3 hidden whitespace-nowrap font-mono text-xs transition-colors duration-300 sm:block text-white'
+            : 'mt-3 hidden whitespace-nowrap font-mono text-xs transition-colors duration-300 sm:block text-[#71717a]';
+      }
+    });
+  }
+
+  if (section && railWrap && viewport && rail && trackInner && guideAnt && cards.length > 0) {
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const isDesktop = context.conditions?.isDesktop ?? false;
+        const reduceMotion = context.conditions?.reduceMotion ?? false;
+
+        if (!isDesktop || reduceMotion) {
+          gsap.set(rail, { clearProps: 'transform' });
+          gsap.set(railWrap, { autoAlpha: 1, y: 0 });
+          gsap.set(guideAnt, { x: trackInner.clientWidth * 0.16, autoAlpha: 1 });
+          if (trailActive) {
+            trailActive.style.strokeDasharray = '1000';
+            trailActive.style.strokeDashoffset = '840';
+          }
+          cards.forEach((c) => c.setAttribute('data-active', 'true'));
+          setActiveStep(0);
+          return () => {};
+        }
+
+        const trackWidth = () => trackInner.clientWidth;
+        const getScrollDistance = () => Math.max(0, rail.scrollWidth - viewport.clientWidth);
+        const getMidScroll = () => {
+          const maxD = getScrollDistance();
+          if (cards.length >= 2) {
+            return Math.min(maxD, cards[1].offsetLeft - cards[0].offsetLeft);
+          }
+          return maxD * 0.5;
+        };
+
+        gsap.set(railWrap, { autoAlpha: 0, y: 36 });
+        gsap.set(rail, { x: 0 });
+        gsap.set(guideAnt, { x: 0, autoAlpha: 0.95 });
+        if (trailActive) {
+          trailActive.style.strokeDasharray = '1000';
+          trailActive.style.strokeDashoffset = '1000';
+        }
+
+        const legsA = guideAnt.querySelector('.ant-legs-a');
+        const legsB = guideAnt.querySelector('.ant-legs-b');
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            pin: true,
+            start: 'top top',
+            end: '+=2400',
+            scrub: 1.15,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const p = self.progress;
+              const swing = Math.sin(p * Math.PI * 28) * 11;
+              if (legsA) gsap.set(legsA, { rotation: swing });
+              if (legsB) gsap.set(legsB, { rotation: -swing });
+
+              const idx = p < 0.48 ? 0 : p < 0.84 ? 1 : 2;
+              if (idx !== activeIndex) {
+                setActiveStep(idx);
+              }
+            },
+          },
+        });
+
+        tl.addLabel('antIntro', 0)
+          .to(guideAnt, { x: () => trackWidth() * 0.16, duration: 0.24, ease: 'power1.out' }, 'antIntro')
+          .to(trailActive, { strokeDashoffset: 840, duration: 0.24, ease: 'power1.out' }, 'antIntro')
+          .to(railWrap, { autoAlpha: 1, y: 0, duration: 0.22, ease: 'power2.out' }, 'antIntro+=0.03')
+          .addLabel('hold1', 0.24)
+          .to({}, { duration: 0.12 }, 'hold1')
+          .addLabel('walkTo2', 0.36)
+          .to(guideAnt, { x: () => trackWidth() * 0.5, duration: 0.26, ease: 'power1.inOut' }, 'walkTo2')
+          .to(trailActive, { strokeDashoffset: 500, duration: 0.26, ease: 'power1.inOut' }, 'walkTo2')
+          .to(rail, { x: () => -getMidScroll(), duration: 0.26, ease: 'power1.inOut' }, 'walkTo2')
+          .addLabel('hold2', 0.62)
+          .to({}, { duration: 0.12 }, 'hold2')
+          .addLabel('walkTo3', 0.74)
+          .to(guideAnt, { x: () => trackWidth() * 0.84, duration: 0.2, ease: 'power1.inOut' }, 'walkTo3')
+          .to(trailActive, { strokeDashoffset: 160, duration: 0.2, ease: 'power1.inOut' }, 'walkTo3')
+          .to(rail, { x: () => -getScrollDistance(), duration: 0.2, ease: 'power1.inOut' }, 'walkTo3')
+          .addLabel('outroHold', 0.94)
+          .to({}, { duration: 0.06 }, 'outroHold');
+
+        return () => {
+          tl.kill();
+        };
+      }
+    );
+
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    });
+
+    cards.forEach((card) => {
+      card.addEventListener('click', (event: MouseEvent) => {
+        if ((event.target as HTMLElement).closest('a, button')) return;
+        const href = card.dataset.wikiHref;
+        if (href) {
+          window.location.href = href;
+        }
+      });
+    });
+  }
+</script>

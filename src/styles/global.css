@@ -1,0 +1,409 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #080d14;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #080d14;
+    color: #f4f4f5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    font-style: normal;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+    font-style: normal;
+  }
+
+  em,
+  i,
+  blockquote,
+  cite {
+    font-style: normal;
+  }
+
+  ::selection {
+    background-color: #1e2c42;
+    color: #2ee6c5;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layered obsidian studio atmosphere (non-flat obsidian + subtle aquamarine ambient light) */
+.studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #080d14;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% -4%, rgba(46, 230, 197, 0.12), transparent 68%),
+    radial-gradient(ellipse 55% 42% at 88% 36%, rgba(56, 189, 248, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 12% 78%, rgba(46, 230, 197, 0.06), transparent 65%);
+}
+
+/* Architectural dot-grid blueprint overlay */
+.studio-dot-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.65;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle film grain texture overlay */
+.studio-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll reveal motion (B7) */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition-property: transform, opacity;
+  transition-duration: 700ms;
+  transition-delay: var(--reveal-delay, 0ms);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Interactive 3D tilt frame */
+.tilt-surface {
+  transition-property: transform, border-color;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.voxel-wireframe {
+  border: 1px solid #1e2c42;
+  background-color: #0e1522;
+  will-change: transform;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Dotted trade route animation echoing Primexis Studios logo */
+@keyframes routeDashFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.route-dash-flow {
+  animation: routeDashFlow 16s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Wiki reading progress bar */
+.wiki-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Tagline word-by-word reveal (B11) */
+.tagline-word {
+  color: rgba(255, 255, 255, 0.28);
+  transition-property: color, opacity, transform;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tagline-word[data-active='true'] {
+  color: #ffffff;
+}
+
+/* Contact slide-over drawer staggered entrance */
+.drawer-stagger {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition-property: transform, opacity;
+  transition-duration: 550ms;
+  transition-delay: var(--drawer-delay, 0ms);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+#contact-drawer.is-open .drawer-stagger {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Infinite kinetic word marquee */
+@keyframes wordMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.word-marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000000 10%, #000000 90%, transparent 100%);
+}
+
+.word-marquee-track {
+  animation: wordMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    transform: none;
+    transition-property: opacity;
+    transition-duration: 300ms;
+  }
+
+  [data-reveal='visible'] {
+    transform: none;
+  }
+
+  .tilt-surface {
+    transform: none !important;
+  }
+
+  .route-dash-flow {
+    animation: none;
+  }
+
+  .tagline-word {
+    transition-property: color, opacity;
+  }
+
+  #contact-drawer,
+  #contact-drawer-panel,
+  .drawer-stagger {
+    transition: none !important;
+    transform: none;
+  }
+
+  .word-marquee-track {
+    animation: none;
+    width: 100%;
+  }
+
+  .word-marquee-clone {
+    display: none;
+  }
+
+  .word-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+}
+
+/* Wiki prose styling aligned to design tokens */
+.wiki-prose {
+  color: #d4d4d8;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.wiki-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.wiki-prose h2 {
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 6rem;
+}
+
+.wiki-prose h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  scroll-margin-top: 6rem;
+}
+
+.wiki-prose p {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: #d4d4d8;
+}
+
+.wiki-prose a {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: #3b5377;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wiki-prose a:hover {
+  text-decoration-color: #2ee6c5;
+}
+
+.wiki-prose strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wiki-prose ul,
+.wiki-prose ol {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wiki-prose ul {
+  list-style-type: disc;
+}
+
+.wiki-prose ol {
+  list-style-type: decimal;
+}
+
+.wiki-prose li::marker {
+  color: #9b9b9b;
+}
+
+.wiki-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  background-color: #152033;
+  color: #f4f4f5;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #1e2c42;
+  word-break: break-word;
+}
+
+.wiki-prose pre {
+  position: relative;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #0e1522 !important;
+  border: 1px solid #1e2c42;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.wiki-prose pre code {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.wiki-prose table {
+  width: 100%;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: #0e1522;
+  border: 1px solid #1e2c42;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.wiki-prose thead {
+  background-color: #152033;
+}
+
+.wiki-prose th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #ffffff;
+  border-bottom: 1px solid #1e2c42;
+}
+
+.wiki-prose td {
+  padding: 12px 16px;
+  color: #d4d4d8;
+  border-bottom: 1px solid #1e2c42;
+  vertical-align: top;
+}
+
+.wiki-prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.wiki-prose blockquote {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #0b1722;
+  border: 1px solid #1e2c42;
+  border-radius: 12px;
+  color: #e4e4e7;
+}
+
+.wiki-prose hr {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  border: 0;
+  border-top: 1px solid #1e2c42;
+}

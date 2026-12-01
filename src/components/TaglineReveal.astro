@@ -1,0 +1,68 @@
+---
+interface Props {
+  lines: string[];
+}
+
+const { lines } = Astro.props;
+---
+
+<section
+  id="tagline-reveal-section"
+  class="border-y border-[#1e2c42] bg-[#0b1722]/90 py-24"
+  aria-label="Manifiesto técnico de Primexis Studios"
+>
+  <div class="mx-auto max-w-6xl px-6">
+    <div
+      data-tagline-reveal
+      class="max-w-[680px] text-4xl font-semibold tracking-tight leading-tight md:text-5xl"
+    >
+      {
+        lines.map((line, lineIndex) => (
+          <span class:list={['block', lineIndex > 0 ? 'mt-3' : '']}>
+            {line.split(' ').map((word) => (
+              <span class="tagline-word inline-block mr-3" data-active="false">
+                {word}
+              </span>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const container = document.querySelector('[data-tagline-reveal]') as HTMLElement | null;
+  const triggerSection = document.getElementById('tagline-reveal-section');
+
+  if (container && triggerSection) {
+    const words = Array.from(container.querySelectorAll('.tagline-word')) as HTMLElement[];
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      words.forEach((word) => word.setAttribute('data-active', 'true'));
+      return () => {};
+    });
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const st = ScrollTrigger.create({
+        trigger: triggerSection,
+        start: 'top 78%',
+        end: 'bottom 58%',
+        scrub: 0.4,
+        onUpdate: (self) => {
+          const activeCount = Math.ceil(self.progress * words.length);
+          words.forEach((word, index) => {
+            word.setAttribute('data-active', index < activeCount ? 'true' : 'false');
+          });
+        },
+      });
+      return () => st.kill();
+    });
+  }
+</script>

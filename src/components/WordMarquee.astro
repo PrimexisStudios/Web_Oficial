@@ -1,0 +1,66 @@
+---
+const words = [
+  'Estrategia',
+  'Rendimiento',
+  'Inteligencia',
+  'Economía',
+  'Arquitectura',
+  'Automatización',
+  'Escalabilidad',
+  'Precisión',
+];
+---
+
+<section
+  aria-label="Principios de ingeniería de Primexis Studios"
+  class="relative overflow-hidden border-t border-[#1e2c42]/70 py-14 md:py-20 select-none"
+>
+  <div class="word-marquee-mask w-full overflow-hidden">
+    <div class="word-marquee-track flex w-max items-center">
+      <div class="word-marquee-group flex shrink-0 items-center gap-8 pr-8 md:gap-12 md:pr-12">
+        {
+          words.map((word, i) => (
+            <>
+              <span
+                class:list={[
+                  'text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight whitespace-nowrap transition-colors duration-300',
+                  i % 2 === 0 ? 'text-white' : 'text-white/25 hover:text-[#2ee6c5]',
+                ]}
+              >
+                {word}
+              </span>
+              <span
+                class="h-2 w-2 shrink-0 rotate-45 bg-[#2ee6c5]/80"
+                aria-hidden="true"
+              ></span>
+            </>
+          ))
+        }
+      </div>
+
+      <div
+        class="word-marquee-group word-marquee-clone flex shrink-0 items-center gap-8 pr-8 md:gap-12 md:pr-12"
+        aria-hidden="true"
+      >
+        {
+          words.map((word, i) => (
+            <>
+              <span
+                class:list={[
+                  'text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight whitespace-nowrap transition-colors duration-300',
+                  i % 2 === 0 ? 'text-white' : 'text-white/25 hover:text-[#2ee6c5]',
+                ]}
+              >
+                {word}
+              </span>
+              <span
+                class="h-2 w-2 shrink-0 rotate-45 bg-[#2ee6c5]/80"
+                aria-hidden="true"
+              ></span>
+            </>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

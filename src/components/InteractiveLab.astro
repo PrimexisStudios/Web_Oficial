@@ -1,0 +1,457 @@
+---
+import PhIcon from './PhIcon.astro';
+---
+
+<section data-reveal class="border-t border-[#1e2c42] bg-[#080d14]/75 py-24">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="max-w-[680px]">
+        <p class="font-mono text-xs uppercase tracking-wider text-[#2ee6c5]">
+          Laboratorio interactivo
+        </p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+          Prueba la lógica de cada plugin en vivo
+        </h2>
+        <p class="mt-3 text-base text-[#a1a1aa]">
+          Calcula pagos reales por distancia en TradeRoutes o verifica reglas de PathGuard y aprobaciones en Aicordia directamente en la página.
+        </p>
+      </div>
+
+      <div
+        role="tablist"
+        aria-label="Elegir simulador de plugin"
+        class="inline-flex rounded-xl border border-[#1e2c42] bg-[#0e1522] p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-lab-tab="traderoutes"
+          class="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        >
+          TradeRoutes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-lab-tab="aicordia"
+          class="rounded-lg px-3 py-2 text-sm font-semibold text-[#a1a1aa] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white"
+        >
+          Aicordia
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel TradeRoutes -->
+    <div
+      id="lab-panel-traderoutes"
+      class="mt-8 rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-6"
+    >
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <p class="text-sm font-semibold text-white">1. Selecciona distancia y nivel de riesgo</p>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                data-route-preset="short"
+                class="rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200"
+              >
+                <span class="block font-mono text-xs text-[#2ee6c5]">SAFE · 320m</span>
+                <span class="mt-1 block text-sm font-semibold text-white">Valle Cercano</span>
+              </button>
+              <button
+                type="button"
+                data-route-preset="medium"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-[#9b9b9b]">DISPUTED · 980m</span>
+                <span class="mt-1 block text-sm font-semibold text-white">Paso Minero</span>
+              </button>
+              <button
+                type="button"
+                data-route-preset="extreme"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-[#9b9b9b]">HOSTILE · 1,650m</span>
+                <span class="mt-1 block text-sm font-semibold text-white">Puerto Imperial</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-white">2. Selecciona vehículo comercial</p>
+            <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button
+                type="button"
+                data-transport-preset="DONKEY"
+                class="rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200"
+              >
+                <span class="block font-mono text-xs text-white">DONKEY</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">5 cajas</span>
+              </button>
+              <button
+                type="button"
+                data-transport-preset="LLAMA_CARAVAN"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-white">LLAMA</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">15 cajas</span>
+              </button>
+              <button
+                type="button"
+                data-transport-preset="TRADE_CART"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-white">CARRETA</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">30 cajas</span>
+              </button>
+              <button
+                type="button"
+                data-transport-preset="MERCHANT_SHIP"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-white">BARCO</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">100 cajas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 rounded-2xl border border-[#1e2c42] bg-[#080d14] p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-[#d4d4d8]">
+                <PhIcon name="map-trifold" size={16} />
+                <span>Trazo visual de expedición</span>
+              </span>
+              <span id="sim-tier-badge" class="font-mono text-xs text-[#2ee6c5]">SHORT</span>
+            </div>
+
+            <div class="mt-4 rounded-xl border border-[#1e2c42] bg-[#0e1522] p-4">
+              <svg viewBox="0 0 380 86" class="w-full h-20" aria-hidden="true">
+                <path
+                  d="M24 58 C 110 14, 240 76, 356 26"
+                  fill="none"
+                  stroke="#2d405e"
+                  stroke-width="2"
+                />
+                <path
+                  d="M24 58 C 110 14, 240 76, 356 26"
+                  fill="none"
+                  stroke="#2ee6c5"
+                  stroke-width="2"
+                  stroke-dasharray="6 8"
+                  class="route-dash-flow"
+                />
+                <circle cx="24" cy="58" r="6" fill="#ffffff" />
+                <circle cx="356" cy="26" r="6" fill="#2ee6c5" />
+              </svg>
+              <div class="flex justify-between font-mono text-xs text-[#9b9b9b]">
+                <span>Origen: Ciudad Central</span>
+                <span id="sim-dest-label">Valle Cercano (320m)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-3 gap-3 tabular-nums">
+            <div class="rounded-xl border border-[#1e2c42] bg-[#0e1522] p-3">
+              <p class="text-xs text-[#9b9b9b]">Pago estimado</p>
+              <p id="sim-payout" class="mt-1 font-mono text-lg font-semibold text-white">$480</p>
+            </div>
+            <div class="rounded-xl border border-[#1e2c42] bg-[#0e1522] p-3">
+              <p class="text-xs text-[#9b9b9b]">Capacidad carga</p>
+              <p id="sim-capacity" class="mt-1 font-mono text-lg font-semibold text-white">5 cajas</p>
+            </div>
+            <div class="rounded-xl border border-[#1e2c42] bg-[#0e1522] p-3">
+              <p class="text-xs text-[#9b9b9b]">Riesgo emboscada</p>
+              <p id="sim-ambush" class="mt-1 font-mono text-lg font-semibold text-[#2ee6c5]">0%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Aicordia -->
+    <div
+      id="lab-panel-aicordia"
+      class="mt-8 hidden rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-6"
+    >
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <p class="text-sm font-semibold text-white">1. Modo de seguridad en config.yml</p>
+            <div class="mt-3 grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                data-sec-mode="readonly"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-white">readonly</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">Solo lectura</span>
+              </button>
+              <button
+                type="button"
+                data-sec-mode="safe"
+                class="rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200"
+              >
+                <span class="block font-mono text-xs text-[#2ee6c5]">safe</span>
+                <span class="mt-1 block text-xs text-white">Jaula plugins</span>
+              </button>
+              <button
+                type="button"
+                data-sec-mode="admin"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <span class="block font-mono text-xs text-white">admin</span>
+                <span class="mt-1 block text-xs text-[#9b9b9b]">Acceso amplio</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-white">2. Acción solicitada por el agente MCP</p>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                data-sec-action="readlog"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                mc_read_log /logs/latest.log
+              </button>
+              <button
+                type="button"
+                data-sec-action="edityaml"
+                class="rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200"
+              >
+                mc_write plugins/TradeRoutes/events.yml
+              </button>
+              <button
+                type="button"
+                data-sec-action="blocked"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                mc_read plugins/Aicordia/config.yml
+              </button>
+              <button
+                type="button"
+                data-sec-action="command"
+                class="rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                mc_run_command "stop"
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 rounded-2xl border border-[#1e2c42] bg-[#080d14] p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-[#1e2c42] pb-3">
+              <span class="inline-flex items-center gap-2 text-xs font-medium text-[#d4d4d8]">
+                <PhIcon name="lock-key" size={16} />
+                <span>Evaluación PathGuard y ApprovalManager</span>
+              </span>
+              <span id="aic-verdict-badge" class="font-mono text-xs text-[#2ee6c5]">VALIDACIÓN YAML</span>
+            </div>
+
+            <p id="aic-verdict-text" class="mt-4 text-sm text-[#d4d4d8]">
+              En modo safe, la edición dentro de plugins/ ejecuta validación SnakeYAML, genera snapshot de respaldo y aplica el cambio.
+            </p>
+          </div>
+
+          <div id="aic-chat-box" class="mt-6 rounded-xl border border-[#1e2c42] bg-[#0e1522] p-4 font-mono text-xs">
+            <p class="text-[#9b9b9b]">[Chat de administración]</p>
+            <p id="aic-chat-msg" class="mt-1 text-white">
+              Acción permitida automáticamente dentro de plugins/ con backup listo para /aicordia undo.
+            </p>
+
+            <div id="aic-approval-actions" class="mt-3 hidden items-center gap-2">
+              <button
+                type="button"
+                id="aic-btn-approve"
+                class="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-xs font-semibold text-black transition-opacity duration-200 hover:opacity-85"
+              >
+                <PhIcon name="check-circle" size={14} />
+                <span>Aprobar</span>
+              </button>
+              <button
+                type="button"
+                id="aic-btn-deny"
+                class="inline-flex items-center gap-1 rounded border border-[#1e2c42] bg-[#152033] px-2 py-1 text-xs font-semibold text-white transition-colors duration-200 hover:border-[#2d405e]"
+              >
+                <PhIcon name="x-circle" size={14} />
+                <span>Rechazar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const labTabs = Array.from(document.querySelectorAll('[data-lab-tab]'));
+  const trPanel = document.getElementById('lab-panel-traderoutes');
+  const aiPanel = document.getElementById('lab-panel-aicordia');
+
+  labTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-lab-tab');
+      labTabs.forEach((btn) => {
+        const selected = btn === tab;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.className = selected
+          ? 'rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+          : 'rounded-lg px-3 py-2 text-sm font-semibold text-[#a1a1aa] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white';
+      });
+      trPanel?.classList.toggle('hidden', target !== 'traderoutes');
+      aiPanel?.classList.toggle('hidden', target !== 'aicordia');
+    });
+  });
+
+  // TradeRoutes calculator simulation
+  const routes = {
+    short: { name: 'Valle Cercano (320m)', tier: 'SHORT', mult: 1.0, distFactor: 0.96, ambush: '0%' },
+    medium: { name: 'Paso Minero (980m)', tier: 'LONG', mult: 1.45, distFactor: 1.98, ambush: '28%' },
+    extreme: { name: 'Puerto Imperial (1,650m)', tier: 'EXTREME', mult: 1.9, distFactor: 3.15, ambush: '55%' },
+  };
+  const transports = {
+    DONKEY: { cap: 5, label: '5 cajas' },
+    LLAMA_CARAVAN: { cap: 15, label: '15 cajas' },
+    TRADE_CART: { cap: 30, label: '30 cajas' },
+    MERCHANT_SHIP: { cap: 100, label: '100 cajas' },
+  };
+
+  let curRoute = 'short';
+  let curTransport = 'DONKEY';
+
+  function updateTradeSim() {
+    const r = routes[curRoute];
+    const t = transports[curTransport];
+    const payout = Math.round(100 * r.mult * r.distFactor * Math.min(t.cap, 30) * 0.16);
+    const tierEl = document.getElementById('sim-tier-badge');
+    const destEl = document.getElementById('sim-dest-label');
+    const payEl = document.getElementById('sim-payout');
+    const capEl = document.getElementById('sim-capacity');
+    const ambEl = document.getElementById('sim-ambush');
+
+    if (tierEl) tierEl.textContent = r.tier;
+    if (destEl) destEl.textContent = r.name;
+    if (payEl) payEl.textContent = `$${payout.toLocaleString('en-US')}`;
+    if (capEl) capEl.textContent = t.label;
+    if (ambEl) ambEl.textContent = r.ambush;
+
+    document.querySelectorAll('[data-route-preset]').forEach((btn) => {
+      const active = btn.getAttribute('data-route-preset') === curRoute;
+      btn.className = active
+        ? 'rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200'
+        : 'rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]';
+    });
+    document.querySelectorAll('[data-transport-preset]').forEach((btn) => {
+      const active = btn.getAttribute('data-transport-preset') === curTransport;
+      btn.className = active
+        ? 'rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200'
+        : 'rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]';
+    });
+  }
+
+  document.querySelectorAll('[data-route-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      curRoute = btn.getAttribute('data-route-preset') || 'short';
+      updateTradeSim();
+    });
+  });
+  document.querySelectorAll('[data-transport-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      curTransport = btn.getAttribute('data-transport-preset') || 'DONKEY';
+      updateTradeSim();
+    });
+  });
+  updateTradeSim();
+
+  // Aicordia PathGuard simulation
+  let secMode = 'safe';
+  let secAction = 'edityaml';
+
+  function updateAicordiaSim() {
+    document.querySelectorAll('[data-sec-mode]').forEach((btn) => {
+      const active = btn.getAttribute('data-sec-mode') === secMode;
+      btn.className = active
+        ? 'rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left transition-colors duration-200'
+        : 'rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left transition-colors duration-200 hover:border-[#2d405e]';
+    });
+    document.querySelectorAll('[data-sec-action]').forEach((btn) => {
+      const active = btn.getAttribute('data-sec-action') === secAction;
+      btn.className = active
+        ? 'rounded-xl border border-[#2ee6c5] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200'
+        : 'rounded-xl border border-[#1e2c42] bg-[#152033] p-3 text-left font-mono text-xs text-white transition-colors duration-200 hover:border-[#2d405e]';
+    });
+
+    const badge = document.getElementById('aic-verdict-badge');
+    const text = document.getElementById('aic-verdict-text');
+    const chatMsg = document.getElementById('aic-chat-msg');
+    const actions = document.getElementById('aic-approval-actions');
+    if (!badge || !text || !chatMsg || !actions) return;
+
+    actions.classList.add('hidden');
+    actions.classList.remove('flex');
+
+    if (secAction === 'blocked') {
+      badge.textContent = 'BLOQUEADO PATHGUARD';
+      text.textContent = 'plugins/Aicordia/config.yml figura siempre en blocked-paths en cualquier modo para proteger credenciales del Relay.';
+      chatMsg.textContent = 'Acceso denegado antes de tocar disco. Evento auditado en Discord.';
+    } else if (secAction === 'readlog') {
+      badge.textContent = 'LECTURA PERMITIDA';
+      text.textContent = 'La inspección de logs está autorizada en readonly, safe y admin sin modificar archivos del servidor.';
+      chatMsg.textContent = 'Lectura entregada al agente MCP con filtrado de secreto.';
+    } else if (secMode === 'readonly') {
+      badge.textContent = 'DENEGADO READONLY';
+      text.textContent = 'El modo readonly bloquea toda escritura YAML y toda ejecución de comandos en consola.';
+      chatMsg.textContent = 'Operación rechazada por política readonly activa.';
+    } else if (secAction === 'edityaml') {
+      badge.textContent = 'ESCRITURA SEGURA';
+      text.textContent = 'SnakeYAML valida la estructura antes de escribir y guarda copia en plugins/Aicordia/backups/.';
+      chatMsg.textContent = 'Cambio aplicado con respaldo listo para /aicordia undo.';
+    } else if (secAction === 'command') {
+      if (secMode === 'safe') {
+        badge.textContent = 'COMANDO RESTRINGIDO';
+        text.textContent = 'En modo safe, comandos críticos como stop están bloqueados en blocked-commands.';
+        chatMsg.textContent = 'Comando stop rechazado por blocked-commands en modo safe.';
+      } else {
+        badge.textContent = 'APROBACIÓN REQUERIDA';
+        text.textContent = 'En modo admin, los comandos críticos quedan en espera 45s hasta que un administrador pulse Aprobar en el chat.';
+        chatMsg.textContent = 'Agente solicita ejecutar /stop. Esperando confirmación in game:';
+        actions.classList.remove('hidden');
+        actions.classList.add('flex');
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-sec-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      secMode = btn.getAttribute('data-sec-mode') || 'safe';
+      updateAicordiaSim();
+    });
+  });
+  document.querySelectorAll('[data-sec-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      secAction = btn.getAttribute('data-sec-action') || 'edityaml';
+      updateAicordiaSim();
+    });
+  });
+  document.getElementById('aic-btn-approve')?.addEventListener('click', () => {
+    const chatMsg = document.getElementById('aic-chat-msg');
+    const actions = document.getElementById('aic-approval-actions');
+    if (chatMsg) chatMsg.textContent = 'Aprobado manualmente por operador. Acción ejecutada y auditada en Discord.';
+    actions?.classList.add('hidden');
+  });
+  document.getElementById('aic-btn-deny')?.addEventListener('click', () => {
+    const chatMsg = document.getElementById('aic-chat-msg');
+    const actions = document.getElementById('aic-approval-actions');
+    if (chatMsg) chatMsg.textContent = 'Solicitud rechazada por operador. No se realizaron cambios en el servidor.';
+    actions?.classList.add('hidden');
+  });
+  updateAicordiaSim();
+</script>

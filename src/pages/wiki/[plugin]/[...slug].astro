@@ -1,0 +1,32 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import WikiLayout from '../../../layouts/WikiLayout.astro';
+import { getPluginBySlug, type PluginDefinition } from '../../../data/plugins';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return entries.map((entry) => {
+    const slugPart = entry.id.replace(`${entry.data.plugin}/`, '');
+    const plugin = getPluginBySlug(entry.data.plugin)!;
+    const pluginEntries = entries.filter((item) => item.data.plugin === entry.data.plugin);
+
+    return {
+      params: { plugin: entry.data.plugin, slug: slugPart },
+      props: { entry, plugin, pluginEntries },
+    };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<'wiki'>;
+  plugin: PluginDefinition;
+  pluginEntries: CollectionEntry<'wiki'>[];
+}
+
+const { entry, plugin, pluginEntries } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<WikiLayout entry={entry} plugin={plugin} pluginEntries={pluginEntries} headings={headings}>
+  <Content />
+</WikiLayout>

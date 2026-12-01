@@ -1,0 +1,367 @@
+<canvas
+  id="ant-colony-canvas"
+  class="pointer-events-none absolute inset-0 h-full w-full"
+  aria-hidden="true"
+></canvas>
+
+<script>
+  const canvas = document.getElementById('ant-colony-canvas') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+    interface BezierPath {
+      p0: [number, number];
+      p1: [number, number];
+      p2: [number, number];
+      p3: [number, number];
+      gold: boolean;
+      dash: number[];
+      speed: number;
+    }
+
+    interface AntAgent {
+      pathIdx: number;
+      t: number;
+      speed: number;
+      carriesCube: boolean;
+      goldCube: boolean;
+      scale: number;
+      phase: number;
+    }
+
+    // 6 normalized sweeping Bezier routes echoing Primexis Studios orbital trails
+    const normPaths: BezierPath[] = [
+      { p0: [-0.05, 0.82], p1: [0.22, 0.42], p2: [0.64, 0.92], p3: [1.06, 0.24], gold: true, dash: [4, 9], speed: 12 },
+      { p0: [-0.06, 0.22], p1: [0.26, 0.08], p2: [0.54, 0.56], p3: [1.06, 0.72], gold: false, dash: [3, 8], speed: 10 },
+      { p0: [0.12, 1.04], p1: [0.28, 0.62], p2: [0.74, 0.36], p3: [0.92, -0.05], gold: false, dash: [5, 11], speed: 14 },
+      { p0: [-0.04, 0.54], p1: [0.34, 0.86], p2: [0.72, 0.14], p3: [1.05, 0.48], gold: true, dash: [2, 7], speed: 11 },
+      { p0: [0.06, -0.04], p1: [0.24, 0.46], p2: [0.68, 0.74], p3: [0.96, 1.05], gold: false, dash: [4, 10], speed: 9 },
+      { p0: [1.05, 0.12], p1: [0.74, 0.26], p2: [0.32, 0.68], p3: [-0.05, 0.64], gold: false, dash: [3, 9], speed: 13 },
+    ];
+
+    const ants: AntAgent[] = Array.from({ length: 16 }, (_, idx) => ({
+      pathIdx: idx % normPaths.length,
+      t: ((idx * 0.23) % 1),
+      speed: 0.022 + (idx % 5) * 0.0045,
+      carriesCube: idx % 2 === 0,
+      goldCube: idx % 4 === 0,
+      scale: 0.82 + (idx % 3) * 0.14,
+      phase: idx * 1.3,
+    }));
+
+    const waypoints: [number, number][] = [
+      [0.18, 0.32],
+      [0.82, 0.28],
+      [0.24, 0.76],
+      [0.78, 0.74],
+      [0.5, 0.18],
+      [0.5, 0.84],
+    ];
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
+    let rafId = 0;
+    let isInView = true;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function evalBezier(p: BezierPath, t: number, ox: number, oy: number) {
+      const mt = 1 - t;
+      const x0 = p.p0[0] * width + ox;
+      const y0 = p.p0[1] * height + oy;
+      const x1 = p.p1[0] * width + ox * 0.6;
+      const y1 = p.p1[1] * height + oy * 0.6;
+      const x2 = p.p2[0] * width + ox * 0.6;
+      const y2 = p.p2[1] * height + oy * 0.6;
+      const x3 = p.p3[0] * width + ox;
+      const y3 = p.p3[1] * height + oy;
+
+      const x = mt * mt * mt * x0 + 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t * x3;
+      const y = mt * mt * mt * y0 + 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t * y3;
+
+      const dx = 3 * mt * mt * (x1 - x0) + 6 * mt * t * (x2 - x1) + 3 * t * t * (x3 - x2);
+      const dy = 3 * mt * mt * (y1 - y0) + 6 * mt * t * (y2 - y1) + 3 * t * t * (y3 - y2);
+
+      return { x, y, angle: Math.atan2(dy, dx), x0, y0, x1, y1, x2, y2, x3, y3 };
+    }
+
+    function centerAttenuation(x: number, y: number): number {
+      const cx = width * 0.5;
+      const cy = height * 0.47;
+      const rx = Math.max(220, width * 0.27);
+      const ry = Math.max(150, height * 0.25);
+      const normDistSq = ((x - cx) * (x - cx)) / (rx * rx) + ((y - cy) * (y - cy)) / (ry * ry);
+      if (normDistSq >= 1.35) return 1;
+      const clamped = Math.max(0, Math.min(1, (normDistSq - 0.15) / 1.2));
+      return 0.18 + 0.82 * clamped;
+    }
+
+    function drawGeometricAnt(
+      c: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      angle: number,
+      scale: number,
+      stride: number,
+      carriesCube: boolean,
+      goldCube: boolean,
+      alpha: number
+    ) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+      c.scale(scale, scale);
+      c.globalAlpha = alpha;
+
+      // 6 animated geometric legs
+      c.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      c.lineWidth = 1.2;
+      c.lineCap = 'round';
+      const legAnchors = [-2.5, 0.5, 3.5];
+      legAnchors.forEach((lx, i) => {
+        const swingA = Math.sin(stride + i * 2.1) * 2.2;
+        const swingB = -swingA;
+        c.beginPath();
+        c.moveTo(lx, -1.5);
+        c.lineTo(lx - 1.5, -5.5 + swingA);
+        c.lineTo(lx + 1.5, -8.5 + swingA);
+        c.stroke();
+
+        c.beginPath();
+        c.moveTo(lx, 1.5);
+        c.lineTo(lx - 1.5, 5.5 + swingB);
+        c.lineTo(lx + 1.5, 8.5 + swingB);
+        c.stroke();
+      });
+
+      // Abdomen polygon (faceted)
+      c.fillStyle = '#d4d4d8';
+      c.beginPath();
+      c.moveTo(-11, 0);
+      c.lineTo(-7, -3.6);
+      c.lineTo(-3, -2.2);
+      c.lineTo(-3, 2.2);
+      c.lineTo(-7, 3.6);
+      c.closePath();
+      c.fill();
+
+      // Thorax
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(-2.5, 0);
+      c.lineTo(1, -2.3);
+      c.lineTo(4, 0);
+      c.lineTo(1, 2.3);
+      c.closePath();
+      c.fill();
+
+      // Angular head
+      c.beginPath();
+      c.moveTo(4.2, 0);
+      c.lineTo(6.8, -2.8);
+      c.lineTo(9.8, 0);
+      c.lineTo(6.8, 2.8);
+      c.closePath();
+      c.fill();
+
+      // Antennae
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(8.5, -1.2);
+      c.lineTo(12, -4);
+      c.moveTo(8.5, 1.2);
+      c.lineTo(12, 4);
+      c.stroke();
+
+      // Isometric voxel cube carried by worker ant
+      if (carriesCube) {
+        const cx = 14.5;
+        const cy = 0;
+        const s = 4.2;
+        c.fillStyle = goldCube ? '#2ee6c5' : '#ffffff';
+        c.strokeStyle = '#080d14';
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.moveTo(cx, cy - s);
+        c.lineTo(cx + s * 0.86, cy - s * 0.45);
+        c.lineTo(cx + s * 0.86, cy + s * 0.45);
+        c.lineTo(cx, cy + s);
+        c.lineTo(cx - s * 0.86, cy + s * 0.45);
+        c.lineTo(cx - s * 0.86, cy - s * 0.45);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Facet fold lines
+        c.strokeStyle = goldCube ? '#080d14' : '#71717a';
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.moveTo(cx, cy);
+        c.lineTo(cx, cy + s);
+        c.moveTo(cx, cy);
+        c.lineTo(cx - s * 0.86, cy - s * 0.45);
+        c.moveTo(cx, cy);
+        c.lineTo(cx + s * 0.86, cy - s * 0.45);
+        c.stroke();
+      }
+
+      c.restore();
+    }
+
+    function drawFrame(now: number) {
+      if (!ctx) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      elapsed += dt;
+
+      smoothX += (pointerX - smoothX) * 0.08;
+      smoothY += (pointerY - smoothY) * 0.08;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw curved dotted trails
+      normPaths.forEach((path, idx) => {
+        const depth = idx % 2 === 0 ? 1 : 0.6;
+        const ox = smoothX * depth;
+        const oy = smoothY * depth;
+        const x0 = path.p0[0] * width + ox;
+        const y0 = path.p0[1] * height + oy;
+        const x1 = path.p1[0] * width + ox * 0.6;
+        const y1 = path.p1[1] * height + oy * 0.6;
+        const x2 = path.p2[0] * width + ox * 0.6;
+        const y2 = path.p2[1] * height + oy * 0.6;
+        const x3 = path.p3[0] * width + ox;
+        const y3 = path.p3[1] * height + oy;
+
+        ctx.save();
+        ctx.setLineDash(path.dash);
+        ctx.lineDashOffset = prefersReduced ? 0 : -elapsed * path.speed;
+        ctx.lineWidth = path.gold ? 1.5 : 1.1;
+        ctx.strokeStyle = path.gold ? 'rgba(46, 230, 197, 0.28)' : 'rgba(255, 255, 255, 0.14)';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.bezierCurveTo(x1, y1, x2, y2, x3, y3);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const antPositions: { x: number; y: number }[] = [];
+
+      // Advance and draw worker ants
+      ants.forEach((ant) => {
+        if (!prefersReduced) {
+          ant.t = (ant.t + ant.speed * dt) % 1;
+        }
+        const path = normPaths[ant.pathIdx];
+        const depth = ant.pathIdx % 2 === 0 ? 1 : 0.6;
+        const pt = evalBezier(path, ant.t, smoothX * depth, smoothY * depth);
+        antPositions.push({ x: pt.x, y: pt.y });
+
+        const edgeFade = Math.min(ant.t * 8, (1 - ant.t) * 8, 1);
+        const alpha = Math.max(0.12, edgeFade * centerAttenuation(pt.x, pt.y) * 0.92);
+        const stride = prefersReduced ? ant.phase : elapsed * 12 + ant.phase;
+
+        drawGeometricAnt(
+          ctx,
+          pt.x,
+          pt.y,
+          pt.angle,
+          ant.scale,
+          stride,
+          ant.carriesCube,
+          ant.goldCube,
+          alpha
+        );
+      });
+
+      // Draw waypoint construction nodes pulsing as ants pass
+      waypoints.forEach(([nx, ny], idx) => {
+        const wx = nx * width + smoothX * 0.8;
+        const wy = ny * height + smoothY * 0.8;
+        let pulse = 0;
+        antPositions.forEach((pos) => {
+          const dist = Math.hypot(pos.x - wx, pos.y - wy);
+          if (dist < 56) {
+            pulse = Math.max(pulse, 1 - dist / 56);
+          }
+        });
+
+        const baseAlpha = (0.25 + pulse * 0.65) * centerAttenuation(wx, wy);
+        const size = 4 + pulse * 3.5;
+
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(Math.PI / 4);
+        ctx.globalAlpha = baseAlpha;
+        ctx.fillStyle = idx % 2 === 0 ? '#2ee6c5' : '#ffffff';
+        ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.restore();
+      });
+
+      if (!prefersReduced && isInView) {
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', () => {
+      resize();
+      if (prefersReduced) drawFrame(performance.now());
+    });
+
+    if (finePointer && !prefersReduced) {
+      window.addEventListener(
+        'pointermove',
+        (event: PointerEvent) => {
+          const nx = event.clientX / Math.max(1, window.innerWidth) - 0.5;
+          const ny = event.clientY / Math.max(1, window.innerHeight) - 0.5;
+          pointerX = -nx * 18;
+          pointerY = -ny * 14;
+        },
+        { passive: true }
+      );
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          isInView = entry.isIntersecting;
+          if (isInView && !prefersReduced && !rafId) {
+            lastTime = performance.now();
+            rafId = window.requestAnimationFrame(drawFrame);
+          } else if (!isInView && rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        });
+      },
+      { threshold: 0.02 }
+    );
+
+    observer.observe(canvas);
+    if (prefersReduced) {
+      drawFrame(performance.now());
+    } else {
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+  }
+</script>

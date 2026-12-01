@@ -1,0 +1,90 @@
+---
+import type { PluginDefinition } from '../data/plugins';
+import PhIcon from './PhIcon.astro';
+
+interface Props {
+  plugin: PluginDefinition;
+}
+
+const { plugin } = Astro.props;
+---
+
+<article
+  data-plugin-card
+  data-tilt
+  data-category={plugin.category}
+  data-search={`${plugin.name} ${plugin.tagline} ${plugin.summary} ${plugin.category}`.toLowerCase()}
+  class="group tilt-surface flex flex-col justify-between rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-3 hover:border-[#2d405e]"
+>
+  <div class="flex flex-1 flex-col justify-between">
+    <div>
+      <a
+        href={`/plugins/${plugin.slug}`}
+        class="relative block overflow-hidden rounded-xl border border-[#1e2c42] bg-[#080d14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      >
+        <img
+          src={plugin.image}
+          alt={plugin.imageAlt}
+          width="640"
+          height="640"
+          loading="lazy"
+          class="aspect-square w-full object-cover grayscale brightness-95 contrast-105 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0 group-hover:brightness-100 group-hover:contrast-100 group-hover:scale-[1.04]"
+        />
+
+        <div class="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#080d14]/90 px-3 py-1 text-xs font-medium text-white">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#2ee6c5]" aria-hidden="true"></span>
+            <span>{plugin.category}</span>
+          </span>
+
+          <span class="rounded-lg border border-[#1e2c42] bg-[#080d14]/90 px-2 py-1 font-mono text-xs text-[#2ee6c5]">
+            v{plugin.version}
+          </span>
+        </div>
+      </a>
+
+      <div class="px-3 pt-4">
+        <h3 class="text-2xl font-semibold text-white">
+          <a
+            href={`/plugins/${plugin.slug}`}
+            class="rounded transition-opacity duration-300 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            {plugin.name}
+          </a>
+        </h3>
+
+        <p class="mt-2 text-sm text-[#a1a1aa]">{plugin.tagline}</p>
+
+        <div class="mt-4 flex flex-wrap gap-2 font-mono text-xs text-[#d4d4d8]">
+          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1">
+            {plugin.platform}
+          </span>
+          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1">
+            {plugin.javaVersion}
+          </span>
+          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1 text-[#2ee6c5]">
+            {plugin.wikiCountLabel}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between gap-3 border-t border-[#1e2c42] px-3 pt-4 pb-1">
+      <a
+        href={plugin.wikiEntry}
+        class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e4e4e7] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      >
+        <PhIcon name="book-open" size={16} />
+        <span>Abrir wiki</span>
+      </a>
+
+      <a
+        href={`/plugins/${plugin.slug}`}
+        class="inline-flex items-center gap-1 rounded-lg border border-[#1e2c42] bg-[#152033] px-3 py-2 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#2d405e] hover:bg-[#1e2c42] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      >
+        <span>Ver plugin</span>
+        <PhIcon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+  </div>
+</article>

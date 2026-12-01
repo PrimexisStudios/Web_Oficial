@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhIcon from '../components/PhIcon.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada · Primexis Studios"
+  description="La ruta solicitada no existe en el sitio oficial o las wikis de Primexis Studios."
+>
+  <section class="mx-auto max-w-3xl px-6 py-24 text-center">
+    <img
+      src="/images/primexis-logo.jpg"
+      alt="Emblema oficial de Primexis Studios"
+      width="80"
+      height="80"
+      class="mx-auto mb-6 h-20 w-20 rounded-2xl border border-[#1e2c42] object-cover"
+    />
+
+    <span
+      class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-1 font-mono text-xs text-[#2ee6c5]"
+    >
+      <PhIcon name="warning-circle" size={14} />
+      <span>Error 404</span>
+    </span>
+
+    <h1 class="mt-6 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+      No encontramos esta página
+    </h1>
+    <p class="mx-auto mt-4 max-w-[520px] text-base text-[#a1a1aa]">
+      La ruta o artículo de wiki que solicitaste pudo haber cambiado de sección. Regresa al catálogo principal o busca en el centro de documentación.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-base font-semibold text-black transition-colors duration-300 hover:bg-[#e4e4e7]"
+      >
+        <PhIcon name="arrow-left" size={16} />
+        <span>Volver al inicio</span>
+      </a>
+      <a
+        href="/wiki"
+        class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-base font-semibold text-white transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+      >
+        <PhIcon name="book-open" size={16} />
+        <span>Ir a las wikis</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

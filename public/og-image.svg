@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#000000" />
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="#181818" stroke="#272727" stroke-width="2" />
+  <rect x="96" y="96" width="64" height="64" rx="16" fill="#1F1F1F" stroke="#313131" stroke-width="2" />
+  <path d="M116 144V112H131C137.6 112 142 115.8 142 121.5C142 127.2 137.6 131 131 131H123.5V144H116ZM123.5 125H130.5C133.4 125 135 123.6 135 121.5C135 119.4 133.4 118 130.5 118H123.5V125Z" fill="#FFFFFF" />
+  <rect x="130" y="136" width="12" height="8" rx="2" fill="#9B9B9B" />
+  <text x="96" y="264" fill="#FFFFFF" font-family="sans-serif" font-size="60" font-weight="700">Primexis Studios</text>
+  <text x="96" y="328" fill="#9B9B9B" font-family="sans-serif" font-size="30" font-weight="500">Sistemas comerciales, automatización y wikis técnicas</text>
+  <text x="96" y="372" fill="#9B9B9B" font-family="sans-serif" font-size="30" font-weight="500">para servidores Minecraft Paper y Java 21.</text>
+  <rect x="96" y="446" width="264" height="56" rx="12" fill="#1F1F1F" stroke="#272727" stroke-width="2" />
+  <text x="124" y="482" fill="#FFFFFF" font-family="monospace" font-size="22">Primexis TradeRoutes</text>
+  <rect x="384" y="446" width="196" height="56" rx="12" fill="#1F1F1F" stroke="#272727" stroke-width="2" />
+  <text x="412" y="482" fill="#FFFFFF" font-family="monospace" font-size="22">Aicordia MCP</text>
+</svg>

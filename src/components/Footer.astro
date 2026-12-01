@@ -1,0 +1,104 @@
+---
+import PhIcon from './PhIcon.astro';
+---
+
+<footer class="relative z-10 border-t border-[#1e2c42] bg-[#080d14]/80">
+  <div class="mx-auto max-w-6xl px-6 py-16">
+    <div class="grid grid-cols-1 gap-12 md:grid-cols-4">
+      <div class="md:col-span-1">
+        <a
+          href="/"
+          class="inline-flex items-center gap-3 text-base font-semibold text-white transition-opacity duration-300 hover:opacity-80"
+        >
+          <img
+            src="/images/primexis-ant-mark.jpg"
+            alt="Emblema oficial de Primexis Studios"
+            width="40"
+            height="40"
+            class="h-10 w-10 rounded-lg border border-[#1e2c42] bg-[#0e1522] object-cover mix-blend-screen"
+          />
+          <span>Primexis Studios</span>
+        </a>
+        <p class="mt-4 text-sm text-[#9b9b9b]">
+          Ingeniería de software, plugins comerciales y automatización para comunidades y servidores de Minecraft.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-white">Plugins</h3>
+        <ul class="mt-4 flex flex-col gap-3 text-sm text-[#9b9b9b]">
+          <li>
+            <a href="/plugins" class="transition-colors duration-300 hover:text-white">
+              Catálogo completo
+            </a>
+          </li>
+          <li>
+            <a href="/plugins/traderoutes" class="transition-colors duration-300 hover:text-white">
+              Primexis TradeRoutes
+            </a>
+          </li>
+          <li>
+            <a href="/plugins/aicordia" class="transition-colors duration-300 hover:text-white">
+              Aicordia
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-white">Documentación</h3>
+        <ul class="mt-4 flex flex-col gap-3 text-sm text-[#9b9b9b]">
+          <li>
+            <a href="/wiki" class="transition-colors duration-300 hover:text-white">
+              Centro de wikis
+            </a>
+          </li>
+          <li>
+            <a href="/wiki/traderoutes/introduccion" class="transition-colors duration-300 hover:text-white">
+              Wiki de TradeRoutes
+            </a>
+          </li>
+          <li>
+            <a href="/wiki/aicordia/introduccion" class="transition-colors duration-300 hover:text-white">
+              Wiki de Aicordia
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-white">Estudio y legal</h3>
+        <ul class="mt-4 flex flex-col gap-3 text-sm text-[#9b9b9b]">
+          <li>
+            <a href="/#soporte" data-open-contact class="transition-colors duration-300 hover:text-white">
+              Contacto técnico
+            </a>
+          </li>
+          <li>
+            <a href="/privacidad" class="transition-colors duration-300 hover:text-white">
+              Política de privacidad
+            </a>
+          </li>
+          <li>
+            <a href="/terminos" class="transition-colors duration-300 hover:text-white">
+              Términos de licencia
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#1e2c42] pt-8 text-xs text-[#9b9b9b] sm:flex-row sm:items-center"
+    >
+      <p>Primexis Studios. Todos los derechos reservados.</p>
+      <a
+        href="/wiki"
+        class="inline-flex items-center gap-2 text-xs font-medium text-[#d4d4d8] transition-colors duration-300 hover:text-white"
+      >
+        <PhIcon name="book-open" size={14} />
+        <span>Documentación técnica actualizada para tu servidor</span>
+      </a>
+    </div>
+  </div>
+</footer>

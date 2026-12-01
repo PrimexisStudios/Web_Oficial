@@ -1,0 +1,103 @@
+---
+const topBlocks = [
+  'Servidores Minecraft 1.21+',
+  'Java 21 LTS',
+  'HMAC SHA256',
+  'SQLite WAL',
+  'HikariCP Pool',
+  'TextDisplay Hologramas',
+  'WorldGuard PvP',
+  'PlaceholderAPI',
+];
+
+const bottomBlocks = [
+  'Cloudflare Workers',
+  'Durable Objects',
+  'Cloudflare D1',
+  '12 Herramientas MCP',
+  'PathGuard',
+  'SnakeYAML Validator',
+  'Auto Backup Undo',
+  '23 Pruebas JUnit 5',
+];
+---
+
+<section
+  id="ecosystem-tracks"
+  aria-label="Módulos técnicos de Primexis Studios"
+  class="overflow-hidden border-y border-[#1e2c42] bg-[#0b1722]/90 py-12"
+>
+  <div class="mx-auto max-w-6xl px-6 mb-6 flex items-center justify-between">
+    <span class="font-mono text-xs uppercase tracking-wider text-[#2ee6c5]">
+      Piezas modulares del ecosistema
+    </span>
+    <span class="font-mono text-xs text-[#9b9b9b]">Sin dependencias en el cliente</span>
+  </div>
+
+  <div class="space-y-4">
+    <div id="track-row-top" class="flex w-max items-center gap-3 px-6 will-change-transform">
+      {
+        [...topBlocks, ...topBlocks].map((label) => (
+          <div class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[#1e2c42] bg-[#0e1522] px-4 py-2 font-mono text-sm text-white">
+            <span class="h-2 w-2 rounded-full bg-[#2ee6c5]" aria-hidden="true"></span>
+            <span>{label}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div
+      id="track-row-bottom"
+      class="flex w-max -translate-x-24 items-center gap-3 px-6 will-change-transform"
+    >
+      {
+        [...bottomBlocks, ...bottomBlocks].map((label) => (
+          <div class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[#1e2c42] bg-[#152033] px-4 py-2 font-mono text-sm text-[#d4d4d8]">
+            <span class="h-2 w-2 rounded-full bg-white" aria-hidden="true"></span>
+            <span>{label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const trackSection = document.getElementById('ecosystem-tracks');
+  if (trackSection) {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const topTween = gsap.to('#track-row-top', {
+        xPercent: -12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: trackSection,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      const bottomTween = gsap.to('#track-row-bottom', {
+        xPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: trackSection,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      return () => {
+        topTween.kill();
+        bottomTween.kill();
+      };
+    });
+  }
+</script>

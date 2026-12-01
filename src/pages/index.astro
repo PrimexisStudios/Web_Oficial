@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhIcon from '../components/PhIcon.astro';
+import PluginShowcaseSection from '../components/PluginShowcaseSection.astro';
+import AntColonyCanvas from '../components/AntColonyCanvas.astro';
+import WordMarquee from '../components/WordMarquee.astro';
+---
+
+<BaseLayout
+  title="Primexis Studios · Plugins para Minecraft y Wikis Técnicas"
+  description="Estudio de desarrollo para Minecraft. Descubre Primexis TradeRoutes y Aicordia con animaciones interactivas y wikis completas para tu servidor."
+>
+  <!-- 1. Hero limpio y centrado con colonia animada de hormigas constructoras -->
+  <section
+    id="hero-section"
+    class="relative flex min-h-[92dvh] flex-col items-center justify-center overflow-hidden bg-transparent px-6 text-center"
+  >
+    <AntColonyCanvas />
+
+    <div class="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
+      <div
+        id="hero-emblem"
+        class="overflow-hidden rounded-2xl border border-[#1e2c42] bg-[#0e1522]/85 p-1"
+      >
+        <img
+          src="/images/primexis-ant-mark.jpg"
+          alt="Emblema de hormiga geométrica cargando un cubo de Primexis Studios"
+          width="112"
+          height="112"
+          class="h-24 w-24 rounded-xl object-cover mix-blend-screen md:h-28 md:w-28"
+        />
+      </div>
+
+      <h1
+        id="hero-title"
+        class="mt-6 max-w-[680px] bg-gradient-to-r from-[#FFFFFF] to-[#9B9B9B] bg-clip-text text-5xl font-bold tracking-tight leading-none text-transparent sm:text-6xl md:text-7xl"
+      >
+        Primexis Studios
+      </h1>
+
+      <p
+        id="hero-subtitle"
+        class="mt-6 max-w-[540px] text-base text-[#a1a1aa] md:text-lg"
+      >
+        Plugins modulares, economías vivas y herramientas IA para servidores de Minecraft.
+      </p>
+
+      <div id="hero-cta" class="mt-8">
+        <a
+          href="#plugins"
+          class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-base font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e4e4e7] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <span>Explorar plugins</span>
+          <PhIcon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+
+    <a
+      href="#plugins"
+      id="hero-scroll-cue"
+      class="absolute bottom-8 z-10 inline-flex items-center gap-2 font-mono text-xs text-[#9b9b9b] transition-colors duration-300 hover:text-white"
+    >
+      <span>Desliza para explorar</span>
+      <PhIcon name="caret-right" size={14} class="rotate-90 text-[#2ee6c5]" />
+    </a>
+  </section>
+
+  <!-- 2. Vitrina interactiva de plugins y wikis -->
+  <PluginShowcaseSection />
+
+  <!-- Carrusel tipográfico de principios del estudio -->
+  <WordMarquee />
+
+  <!-- 3. Cierre editorial minimalista con acceso directo al panel de contacto -->
+  <section
+    id="soporte"
+    class="relative flex min-h-[72dvh] flex-col items-center justify-center overflow-hidden border-t border-[#1e2c42]/70 px-6 py-24 text-center"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-[radial-gradient(ellipse_60%_65%_at_50%_100%,rgba(46,230,197,0.10),transparent_72%)]"
+    ></div>
+
+    <div class="relative z-10 flex flex-col items-center">
+      <p
+        data-close-reveal
+        class="font-mono text-xs uppercase tracking-widest text-[#2ee6c5]"
+      >
+        Soporte y proyectos
+      </p>
+
+      <button
+        type="button"
+        id="close-contact-trigger"
+        data-open-contact
+        data-close-reveal
+        aria-label="Abrir panel de contacto directo con Primexis Studios"
+        class="group relative mt-6 inline-flex items-center gap-4 rounded-2xl py-2 sm:gap-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ee6c5]/60"
+      >
+        <span
+          class="bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF] to-[#A1A1AA] bg-clip-text text-5xl font-bold tracking-tight leading-none text-transparent sm:text-6xl md:text-7xl"
+        >
+          Hablemos
+        </span>
+
+        <span
+          class="relative inline-flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-[#1e2c42] bg-[#0e1522]/90 text-[#2ee6c5] transition-colors duration-300 group-hover:border-[#2ee6c5] group-hover:bg-[#152033] sm:h-16 sm:w-16"
+          aria-hidden="true"
+        >
+          <span
+            class="absolute inline-flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-10 group-hover:-translate-y-10"
+          >
+            <PhIcon name="arrow-up-right" size={28} />
+          </span>
+          <span
+            class="absolute inline-flex -translate-x-10 translate-y-10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0"
+          >
+            <PhIcon name="arrow-up-right" size={28} />
+          </span>
+        </span>
+
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[#2ee6c5] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+        ></span>
+      </button>
+
+      <div
+        data-close-reveal
+        class="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-[#a1a1aa]"
+      >
+        <button
+          type="button"
+          id="copy-studio-email"
+          class="inline-flex items-center gap-2 rounded font-mono text-[#a1a1aa] transition-colors duration-200 hover:text-[#2ee6c5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ee6c5]/60"
+        >
+          <span>contacto@primexisstudios.com</span>
+          <PhIcon name="copy" size={14} />
+        </button>
+
+        <span class="hidden h-1 w-1 rounded-full bg-[#2d405e] sm:inline-block" aria-hidden="true"></span>
+
+        <a
+          href="/wiki"
+          class="inline-flex items-center gap-1.5 font-medium text-[#d4d4d8] transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ee6c5]/60 rounded"
+        >
+          <span>Wikis técnicas</span>
+          <PhIcon name="arrow-up-right" size={14} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const copyEmailBtn = document.getElementById('copy-studio-email');
+  copyEmailBtn?.addEventListener('click', async () => {
+    const label = copyEmailBtn.querySelector('span');
+    try {
+      await navigator.clipboard.writeText('contacto@primexisstudios.com');
+      if (label) label.textContent = 'Copiado';
+      window.setTimeout(() => {
+        if (label) label.textContent = 'contacto@primexisstudios.com';
+      }, 1500);
+    } catch {
+      if (label) label.textContent = 'Error al copiar';
+    }
+  });
+
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const entrance = gsap.timeline();
+    entrance
+      .from('#hero-emblem', { autoAlpha: 0, y: 18, scale: 0.94, duration: 0.65, ease: 'power3.out' })
+      .from('#hero-title', { autoAlpha: 0, y: 20, duration: 0.65, ease: 'power3.out' }, '-=0.4')
+      .from('#hero-subtitle', { autoAlpha: 0, y: 16, duration: 0.55, ease: 'power3.out' }, '-=0.45')
+      .from('#hero-cta', { autoAlpha: 0, y: 14, duration: 0.5, ease: 'power3.out' }, '-=0.4');
+
+    const floatTween = gsap.to('#hero-emblem', {
+      y: -6,
+      duration: 2.8,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+    });
+
+    const heroCue = gsap.to('#hero-scroll-cue', {
+      y: 6,
+      duration: 1.2,
+      repeat: -1,
+      yoyo: true,
+      ease: 'power1.inOut',
+    });
+
+    const closeTween = gsap.from('[data-close-reveal]', {
+      autoAlpha: 0,
+      y: 22,
+      duration: 0.65,
+      stagger: 0.1,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#soporte',
+        start: 'top 80%',
+        once: true,
+      },
+    });
+
+    const supportSection = document.getElementById('soporte');
+    const closeTrigger = document.getElementById('close-contact-trigger');
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    let onMove: ((e: PointerEvent) => void) | null = null;
+    let onLeave: (() => void) | null = null;
+
+    if (hasFinePointer && supportSection && closeTrigger) {
+      const quickX = gsap.quickTo(closeTrigger, 'x', { duration: 0.45, ease: 'power3.out' });
+      const quickY = gsap.quickTo(closeTrigger, 'y', { duration: 0.45, ease: 'power3.out' });
+
+      onMove = (e: PointerEvent) => {
+        const rect = supportSection.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        const tx = Math.max(-16, Math.min(16, nx * 16));
+        const ty = Math.max(-9, Math.min(9, ny * 9));
+        quickX(tx);
+        quickY(ty);
+      };
+
+      onLeave = () => {
+        quickX(0);
+        quickY(0);
+      };
+
+      supportSection.addEventListener('pointermove', onMove);
+      supportSection.addEventListener('pointerleave', onLeave);
+    }
+
+    return () => {
+      entrance.kill();
+      floatTween.kill();
+      heroCue.kill();
+      closeTween.kill();
+      if (supportSection && onMove && onLeave) {
+        supportSection.removeEventListener('pointermove', onMove);
+        supportSection.removeEventListener('pointerleave', onLeave);
+      }
+    };
+  });
+</script>

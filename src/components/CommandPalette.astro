@@ -1,0 +1,233 @@
+---
+import { getCollection } from 'astro:content';
+import { PLUGINS } from '../data/plugins';
+import PhIcon from './PhIcon.astro';
+
+const wikiEntries = await getCollection('wiki');
+
+const paletteItems = [
+  ...PLUGINS.map((plugin) => ({
+    kind: 'Plugin',
+    title: plugin.name,
+    subtitle: plugin.tagline,
+    href: `/plugins/${plugin.slug}`,
+    badge: plugin.category,
+    image: plugin.image,
+    keywords: `${plugin.name} ${plugin.category} ${plugin.platform} ${plugin.tagline}`.toLowerCase(),
+  })),
+  ...wikiEntries
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((entry) => {
+      const slugPart = entry.id.replace(`${entry.data.plugin}/`, '');
+      const pluginObj = PLUGINS.find((p) => p.slug === entry.data.plugin);
+      return {
+        kind: 'Wiki',
+        title: entry.data.title,
+        subtitle: entry.data.description,
+        href: `/wiki/${entry.data.plugin}/${slugPart}`,
+        badge: `${pluginObj?.name ?? entry.data.plugin} · ${entry.data.section}`,
+        image: pluginObj?.image ?? '/images/primexis-logo.jpg',
+        keywords: `${entry.data.title} ${entry.data.description} ${entry.data.section} ${entry.data.plugin}`.toLowerCase(),
+      };
+    }),
+];
+---
+
+<div
+  id="command-palette-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="command-palette-label"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-[#080d14]/80 backdrop-blur-md px-4 pt-24"
+>
+  <div
+    id="command-palette-dialog"
+    class="w-full max-w-2xl rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-2 shadow-2xl opacity-0 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+  >
+    <div class="rounded-lg border border-[#1e2c42] bg-[#152033] px-3 py-2 flex items-center gap-3">
+      <span class="text-[#9b9b9b] shrink-0">
+        <PhIcon name="magnifying-glass" size={18} />
+      </span>
+      <label id="command-palette-label" for="command-palette-input" class="sr-only">
+        Buscar plugins y artículos de wiki
+      </label>
+      <input
+        id="command-palette-input"
+        type="search"
+        autocomplete="off"
+        placeholder="Buscar en Primexis TradeRoutes, Aicordia, comandos o guías YAML..."
+        class="w-full bg-transparent text-sm text-white placeholder-[#71717a] focus:outline-none"
+      />
+      <button
+        type="button"
+        id="command-palette-close"
+        aria-label="Cerrar buscador"
+        class="rounded border border-[#2d405e] bg-[#0e1522] px-2 py-1 font-mono text-xs text-[#9b9b9b] transition-colors duration-300 hover:text-white"
+      >
+        ESC
+      </button>
+    </div>
+
+    <ul
+      id="command-palette-results"
+      class="mt-2 max-h-80 overflow-y-auto flex flex-col gap-1 pr-1"
+      role="listbox"
+    >
+      {
+        paletteItems.map((item, idx) => (
+          <li data-palette-item data-keywords={item.keywords} data-href={item.href}>
+            <a
+              href={item.href}
+              class:list={[
+                'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 hover:bg-[#152033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                idx === 0 ? 'bg-[#152033]' : '',
+              ]}
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  width="36"
+                  height="36"
+                  class="h-9 w-9 shrink-0 rounded border border-[#1e2c42] object-cover"
+                />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="truncate text-sm font-semibold text-white">{item.title}</span>
+                    <span class="rounded border border-[#1e2c42] bg-[#0e1522] px-2 py-0.5 font-mono text-xs text-[#2ee6c5]">
+                      {item.kind}
+                    </span>
+                  </div>
+                  <p class="truncate text-xs text-[#9b9b9b]">{item.badge}</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-[#71717a]">
+                <PhIcon name="arrow-up-right" size={16} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div id="command-palette-empty" class="hidden py-8 text-center">
+      <p class="text-sm font-semibold text-white">Sin resultados para esa búsqueda</p>
+      <p class="mt-1 text-xs text-[#9b9b9b]">
+        Prueba buscar TradeRoutes, Aicordia, YAML, comandos o Cloudflare D1.
+      </p>
+    </div>
+
+    <div class="mt-2 flex items-center justify-between border-t border-[#1e2c42] px-2 pt-2 text-xs text-[#9b9b9b]">
+      <span>Navega con flechas y Enter</span>
+      <span class="font-mono">Primexis Studios</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const backdrop = document.getElementById('command-palette-backdrop');
+  const dialog = document.getElementById('command-palette-dialog');
+  const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('command-palette-close');
+  const items = Array.from(document.querySelectorAll('[data-palette-item]')) as HTMLElement[];
+  const emptyEl = document.getElementById('command-palette-empty');
+
+  let selectedIndex = 0;
+
+  function visibleItems(): HTMLElement[] {
+    return items.filter((item) => !item.classList.contains('hidden'));
+  }
+
+  function paintSelection() {
+    const visible = visibleItems();
+    items.forEach((item) => {
+      const link = item.querySelector('a');
+      link?.classList.remove('bg-[#1e2c42]', 'ring-1', 'ring-[#2d405e]');
+    });
+    if (visible.length === 0) return;
+    selectedIndex = Math.max(0, Math.min(selectedIndex, visible.length - 1));
+    const activeLink = visible[selectedIndex]?.querySelector('a');
+    activeLink?.classList.add('bg-[#1e2c42]', 'ring-1', 'ring-[#2d405e]');
+    visible[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function filterPalette() {
+    const q = (input?.value ?? '').trim().toLowerCase();
+    let matches = 0;
+    items.forEach((item) => {
+      const kw = item.dataset.keywords ?? '';
+      const ok = q === '' || kw.includes(q);
+      item.classList.toggle('hidden', !ok);
+      if (ok) matches++;
+    });
+    emptyEl?.classList.toggle('hidden', matches > 0);
+    selectedIndex = 0;
+    paintSelection();
+  }
+
+  function openPalette() {
+    if (!backdrop || !dialog) return;
+    backdrop.classList.remove('hidden');
+    backdrop.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    filterPalette();
+    requestAnimationFrame(() => {
+      dialog.classList.remove('opacity-0', 'scale-95');
+      dialog.classList.add('opacity-100', 'scale-100');
+      input?.focus();
+    });
+  }
+
+  function closePalette() {
+    if (!backdrop || !dialog) return;
+    dialog.classList.add('opacity-0', 'scale-95');
+    dialog.classList.remove('opacity-100', 'scale-100');
+    document.body.style.overflow = '';
+    window.setTimeout(() => {
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }, 200);
+  }
+
+  window.addEventListener('open-command-palette', openPalette);
+
+  window.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (backdrop?.classList.contains('hidden')) {
+        openPalette();
+      } else {
+        closePalette();
+      }
+      return;
+    }
+
+    if (!backdrop || backdrop.classList.contains('hidden')) return;
+
+    if (event.key === 'Escape') {
+      closePalette();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      selectedIndex++;
+      paintSelection();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      selectedIndex--;
+      paintSelection();
+    } else if (event.key === 'Enter') {
+      const visible = visibleItems();
+      const targetHref = visible[selectedIndex]?.dataset.href;
+      if (targetHref) {
+        window.location.href = targetHref;
+      }
+    }
+  });
+
+  input?.addEventListener('input', filterPalette);
+  closeBtn?.addEventListener('click', closePalette);
+  backdrop?.addEventListener('click', (event) => {
+    if (event.target === backdrop) {
+      closePalette();
+    }
+  });
+</script>

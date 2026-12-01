@@ -1,0 +1,366 @@
+---
+import PhIcon from './PhIcon.astro';
+
+const pluginOptions = [
+  {
+    value: 'Primexis TradeRoutes',
+    short: 'TradeRoutes',
+    image: '/images/traderoutes-logo.jpg',
+    isBrandMark: false,
+  },
+  {
+    value: 'Aicordia',
+    short: 'Aicordia',
+    image: '/images/aicordia-logo.jpg',
+    isBrandMark: false,
+  },
+  {
+    value: 'Desarrollo a medida',
+    short: 'A medida',
+    image: '/images/primexis-ant-mark.jpg',
+    isBrandMark: true,
+  },
+];
+
+const topicOptions = ['Soporte técnico', 'Licencias', 'Integración'];
+---
+
+<div class="rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-3">
+  <div class="rounded-xl border border-[#1e2c42] bg-[#080d14]/80 p-6">
+    <form id="primexis-support-form" novalidate>
+      <input type="hidden" name="plugin" id="support-plugin-input" value={pluginOptions[0].value} />
+      <input type="hidden" name="topic" id="support-topic-input" value={topicOptions[0]} />
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2c42] pb-4">
+        <div>
+          <h3 class="text-xl font-semibold text-white">Enviar consulta técnica</h3>
+          <p class="mt-1 text-xs text-[#9b9b9b]">
+            Selecciona producto, motivo y detalla tu servidor.
+          </p>
+        </div>
+        <span class="rounded-lg border border-[#1e2c42] bg-[#0e1522] px-2.5 py-1 font-mono text-xs text-[#2ee6c5]">
+          Ticket rápido
+        </span>
+      </div>
+
+      <!-- Selector visual de plugin -->
+      <div class="mt-6">
+        <span class="block text-sm font-medium text-[#d4d4d8]">Plugin o servicio</span>
+        <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Plugin de interés">
+          {
+            pluginOptions.map((opt, idx) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                data-plugin-choice={opt.value}
+                class:list={[
+                  'group flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                  idx === 0
+                    ? 'border-[#2ee6c5] bg-[#152033]'
+                    : 'border-[#1e2c42] bg-[#0e1522] hover:border-[#2d405e]',
+                ]}
+              >
+                <img
+                  src={opt.image}
+                  alt={opt.value}
+                  width="40"
+                  height="40"
+                  class:list={[
+                    'h-10 w-10 shrink-0 rounded-lg border border-[#1e2c42] object-cover transition-all duration-300',
+                    opt.isBrandMark
+                      ? 'bg-[#080d14] mix-blend-screen'
+                      : idx === 0
+                        ? 'grayscale-0'
+                        : 'grayscale group-hover:grayscale-0',
+                  ]}
+                />
+                <span class="truncate text-sm font-semibold text-white">{opt.short}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Motivo rapido -->
+      <div class="mt-4">
+        <span class="block text-sm font-medium text-[#d4d4d8]">Motivo</span>
+        <div class="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Motivo de consulta">
+          {
+            topicOptions.map((topic, idx) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                data-topic-choice={topic}
+                class:list={[
+                  'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                  idx === 0
+                    ? 'border-[#2ee6c5] bg-[#152033] text-[#2ee6c5]'
+                    : 'border-[#1e2c42] bg-[#0e1522] text-[#a1a1aa] hover:border-[#2d405e] hover:text-white',
+                ]}
+              >
+                {topic}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Datos de contacto -->
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="support-name" class="block text-sm font-medium text-[#d4d4d8]">
+            Nombre o servidor
+          </label>
+          <input
+            id="support-name"
+            name="name"
+            type="text"
+            required
+            autocomplete="name"
+            placeholder="LuckyKraft Network"
+            class="mt-2 w-full rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-sm text-white placeholder-[#71717a] transition-colors duration-300 focus:border-[#2ee6c5] focus:outline-none"
+          />
+          <p data-error-for="name" class="mt-1 hidden text-xs text-red-400" role="alert"></p>
+        </div>
+
+        <div>
+          <label for="support-email" class="block text-sm font-medium text-[#d4d4d8]">
+            Correo de contacto
+          </label>
+          <input
+            id="support-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="admin@tuservidor.com"
+            class="mt-2 w-full rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-sm text-white placeholder-[#71717a] transition-colors duration-300 focus:border-[#2ee6c5] focus:outline-none"
+          />
+          <p data-error-for="email" class="mt-1 hidden text-xs text-red-400" role="alert"></p>
+        </div>
+      </div>
+
+      <!-- Mensaje con contador en vivo -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between">
+          <label for="support-message" class="block text-sm font-medium text-[#d4d4d8]">
+            Detalles de tu entorno o consulta
+          </label>
+          <span id="support-char-count" class="font-mono text-xs text-[#9b9b9b] tabular-nums">
+            0 / 500
+          </span>
+        </div>
+        <textarea
+          id="support-message"
+          name="message"
+          rows="4"
+          maxlength="500"
+          required
+          placeholder="Versión del servidor, Java 21, plugins instalados y qué deseas configurar."
+          class="mt-2 w-full rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-sm text-white placeholder-[#71717a] transition-colors duration-300 focus:border-[#2ee6c5] focus:outline-none"
+        ></textarea>
+        <p data-error-for="message" class="mt-1 hidden text-xs text-red-400" role="alert"></p>
+      </div>
+
+      <div id="support-loading" class="mt-4 hidden space-y-2" aria-hidden="true">
+        <div class="h-3 w-48 animate-pulse rounded bg-[#1e2c42]"></div>
+        <div class="h-3 w-32 animate-pulse rounded bg-[#1e2c42]"></div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#1e2c42] pt-4">
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-base font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#2ee6c5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <PhIcon name="paper-plane-tilt" size={16} />
+          <span>Preparar solicitud</span>
+        </button>
+        <span class="font-mono text-xs text-[#9b9b9b]">Sin spam ni formularios externos</span>
+      </div>
+    </form>
+
+    <!-- Estado de confirmacion accionable -->
+    <div id="support-success-card" class="hidden py-4" role="status">
+      <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#2ee6c5]/40 bg-[#0b1722] text-[#2ee6c5]">
+        <PhIcon name="check-circle" size={24} />
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <h3 class="text-xl font-semibold text-white">Solicitud preparada</h3>
+        <span
+          id="support-ticket-id"
+          class="rounded border border-[#1e2c42] bg-[#0e1522] px-2 py-0.5 font-mono text-xs text-[#2ee6c5]"
+        >
+          PX-0000
+        </span>
+      </div>
+
+      <p id="support-success-summary" class="mt-2 text-sm text-[#a1a1aa]"></p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          id="support-mailto-link"
+          href="mailto:contacto@primexisstudios.com"
+          class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-base font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#2ee6c5] active:scale-[0.98]"
+        >
+          <PhIcon name="envelope-simple" size={18} />
+          <span>Abrir en tu correo</span>
+        </a>
+        <button
+          type="button"
+          id="support-reset-btn"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-sm font-semibold text-white transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+        >
+          <span>Nueva consulta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('primexis-support-form') as HTMLFormElement | null;
+  const loading = document.getElementById('support-loading');
+  const successCard = document.getElementById('support-success-card');
+  const ticketIdEl = document.getElementById('support-ticket-id');
+  const summaryEl = document.getElementById('support-success-summary');
+  const mailtoEl = document.getElementById('support-mailto-link') as HTMLAnchorElement | null;
+  const resetBtn = document.getElementById('support-reset-btn');
+
+  const pluginInput = document.getElementById('support-plugin-input') as HTMLInputElement | null;
+  const topicInput = document.getElementById('support-topic-input') as HTMLInputElement | null;
+  const messageInput = document.getElementById('support-message') as HTMLTextAreaElement | null;
+  const charCountEl = document.getElementById('support-char-count');
+
+  const pluginButtons = Array.from(document.querySelectorAll('[data-plugin-choice]')) as HTMLButtonElement[];
+  const topicButtons = Array.from(document.querySelectorAll('[data-topic-choice]')) as HTMLButtonElement[];
+
+  pluginButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.pluginChoice ?? '';
+      if (pluginInput) pluginInput.value = value;
+
+      pluginButtons.forEach((other) => {
+        const selected = other === btn;
+        other.setAttribute('aria-checked', String(selected));
+        other.className = selected
+          ? 'group flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 border-[#2ee6c5] bg-[#152033]'
+          : 'group flex items-center gap-3 rounded-xl border p-2 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 border-[#1e2c42] bg-[#0e1522] hover:border-[#2d405e]';
+
+        const img = other.querySelector('img');
+        if (img && !img.classList.contains('mix-blend-screen')) {
+          img.classList.toggle('grayscale-0', selected);
+          img.classList.toggle('grayscale', !selected);
+        }
+      });
+    });
+  });
+
+  topicButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.dataset.topicChoice ?? '';
+      if (topicInput) topicInput.value = value;
+
+      topicButtons.forEach((other) => {
+        const selected = other === btn;
+        other.setAttribute('aria-checked', String(selected));
+        other.className = selected
+          ? 'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 border-[#2ee6c5] bg-[#152033] text-[#2ee6c5]'
+          : 'rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 border-[#1e2c42] bg-[#0e1522] text-[#a1a1aa] hover:border-[#2d405e] hover:text-white';
+      });
+    });
+  });
+
+  messageInput?.addEventListener('input', () => {
+    if (charCountEl) {
+      charCountEl.textContent = `${messageInput.value.length} / 500`;
+    }
+  });
+
+  function setError(fieldName: string, message: string | null) {
+    const errorEl = form?.querySelector(`[data-error-for="${fieldName}"]`) as HTMLElement | null;
+    const inputEl = form?.querySelector(`[name="${fieldName}"]`) as HTMLElement | null;
+    if (!errorEl || !inputEl) return;
+
+    if (message) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+      inputEl.classList.add('border-red-500');
+      inputEl.setAttribute('aria-invalid', 'true');
+    } else {
+      errorEl.textContent = '';
+      errorEl.classList.add('hidden');
+      inputEl.classList.remove('border-red-500');
+      inputEl.removeAttribute('aria-invalid');
+    }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form) return;
+
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const plugin = String(data.get('plugin') ?? 'Primexis TradeRoutes').trim();
+    const topic = String(data.get('topic') ?? 'Soporte técnico').trim();
+    const message = String(data.get('message') ?? '').trim();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let hasError = false;
+
+    if (name.length < 2) {
+      setError('name', 'Ingresa tu nombre o el nombre del servidor.');
+      hasError = true;
+    } else {
+      setError('name', null);
+    }
+
+    if (!emailRegex.test(email)) {
+      setError('email', 'Ingresa un correo electrónico con formato válido.');
+      hasError = true;
+    } else {
+      setError('email', null);
+    }
+
+    if (message.length < 12) {
+      setError('message', 'Describe brevemente tu servidor o duda en al menos 12 caracteres.');
+      hasError = true;
+    } else {
+      setError('message', null);
+    }
+
+    if (hasError) return;
+
+    loading?.classList.remove('hidden');
+
+    window.setTimeout(() => {
+      loading?.classList.add('hidden');
+      const refCode = `PX-${String(Math.floor(1000 + Math.random() * 9000))}`;
+      if (ticketIdEl) ticketIdEl.textContent = refCode;
+      if (summaryEl) {
+        summaryEl.textContent = `${name} · ${plugin} (${topic}). Tu mensaje quedó listo para enviarse directamente desde tu cliente de correo con referencia ${refCode}.`;
+      }
+      if (mailtoEl) {
+        const subject = encodeURIComponent(`[${refCode}] ${topic} · ${plugin} (${name})`);
+        const body = encodeURIComponent(
+          `Referencia: ${refCode}\nServidor / Nombre: ${name}\nCorreo: ${email}\nProducto: ${plugin}\nMotivo: ${topic}\n\nDetalles:\n${message}`
+        );
+        mailtoEl.href = `mailto:contacto@primexisstudios.com?subject=${subject}&body=${body}`;
+      }
+      form.classList.add('hidden');
+      successCard?.classList.remove('hidden');
+    }, 300);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (charCountEl) charCountEl.textContent = '0 / 500';
+    successCard?.classList.add('hidden');
+    form?.classList.remove('hidden');
+    pluginButtons[0]?.click();
+    topicButtons[0]?.click();
+  });
+</script>

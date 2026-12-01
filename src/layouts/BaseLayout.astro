@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import ContactDrawer from '../components/ContactDrawer.astro';
+import FloatingDiscord from '../components/FloatingDiscord.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+}
+
+const { title, description, ogImage = '/og-image.svg' } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://primexisstudios.com').toString();
+const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com').toString();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#080D14" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={fullOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={fullOgImage} />
+
+    <slot name="head" />
+  </head>
+  <body class="bg-[#080d14] text-white font-sans antialiased">
+    <div class="studio-backdrop" aria-hidden="true"></div>
+    <div class="studio-dot-grid" aria-hidden="true"></div>
+    <div class="studio-grain" aria-hidden="true"></div>
+
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <Navbar currentPath={Astro.url.pathname} />
+    <CommandPalette />
+    <ContactDrawer />
+    <FloatingDiscord />
+
+    <main id="contenido" class="relative z-10 pt-24">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll reveal observer with stagger support
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if (revealEls.length > 0) {
+        if (prefersReduced) {
+          revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+        } else {
+          const revealObserver = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.setAttribute('data-reveal', 'visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
+          );
+
+          revealEls.forEach((el) => revealObserver.observe(el));
+        }
+      }
+
+      // Tabular numeric counter reveal
+      const counterEls = document.querySelectorAll('[data-counter]') as NodeListOf<HTMLElement>;
+      if (counterEls.length > 0) {
+        const setFinalValue = (el: HTMLElement) => {
+          const target = Number(el.dataset.counter ?? '0');
+          const suffix = el.dataset.counterSuffix ?? '';
+          el.textContent = `${target}${suffix}`;
+        };
+
+        if (prefersReduced) {
+          counterEls.forEach(setFinalValue);
+        } else {
+          const counterObserver = new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target as HTMLElement;
+                const target = Number(el.dataset.counter ?? '0');
+                const suffix = el.dataset.counterSuffix ?? '';
+                const start = performance.now();
+                const duration = 650;
+
+                const tick = (now: number) => {
+                  const t = Math.min(1, (now - start) / duration);
+                  const eased = 1 - Math.pow(1 - t, 3);
+                  el.textContent = `${Math.round(eased * target)}${suffix}`;
+                  if (t < 1) {
+                    window.requestAnimationFrame(tick);
+                  } else {
+                    el.textContent = `${target}${suffix}`;
+                  }
+                };
+                window.requestAnimationFrame(tick);
+                observer.unobserve(el);
+              });
+            },
+            { threshold: 0.4 }
+          );
+
+          counterEls.forEach((el) => counterObserver.observe(el));
+        }
+      }
+
+      // Interactive 3D tilt (desktop fine pointer only, rAF-throttled)
+      const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+      if (hasFinePointer && !prefersReduced) {
+        document.querySelectorAll('[data-tilt]').forEach((surface) => {
+          const el = surface as HTMLElement;
+          let rafId = 0;
+
+          el.addEventListener('pointermove', (event: PointerEvent) => {
+            if (rafId) return;
+            rafId = window.requestAnimationFrame(() => {
+              rafId = 0;
+              const rect = el.getBoundingClientRect();
+              const x = (event.clientX - rect.left) / rect.width - 0.5;
+              const y = (event.clientY - rect.top) / rect.height - 0.5;
+              const rotateY = (x * 6).toFixed(2);
+              const rotateX = (-y * 6).toFixed(2);
+              el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
+            });
+          });
+
+          el.addEventListener('pointerleave', () => {
+            el.style.transform = '';
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

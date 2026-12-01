@@ -1,0 +1,268 @@
+---
+import { PLUGINS } from '../data/plugins';
+import PhIcon from './PhIcon.astro';
+
+const firstPlugin = PLUGINS[0];
+---
+
+<div
+  id="hero-showcase"
+  class="rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-3"
+>
+  <div class="rounded-xl border border-[#1e2c42] bg-[#080d14] p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2c42] pb-3">
+      <div
+        role="tablist"
+        aria-label="Seleccionar vista previa de plugin"
+        class="inline-flex rounded-lg border border-[#1e2c42] bg-[#0e1522] p-1"
+      >
+        {
+          PLUGINS.map((plugin, idx) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-showcase-tab={plugin.slug}
+              class:list={[
+                'rounded px-3 py-1 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                idx === 0
+                  ? 'bg-white text-black'
+                  : 'text-[#a1a1aa] hover:text-white',
+              ]}
+            >
+              {plugin.name.replace('Primexis ', '')}
+            </button>
+          ))
+        }
+      </div>
+
+      <span class="inline-flex items-center gap-2 font-mono text-xs text-[#9b9b9b]">
+        <span class="h-2 w-2 rounded-full bg-[#2ee6c5]" aria-hidden="true"></span>
+        <span id="showcase-status-label">{firstPlugin.platform}</span>
+      </span>
+    </div>
+
+    <div id="showcase-body" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-center">
+      <div class="sm:col-span-5">
+        <div
+          data-tilt
+          class="tilt-surface overflow-hidden rounded-xl border border-[#1e2c42] bg-[#0e1522]"
+        >
+          <img
+            id="showcase-image"
+            src={firstPlugin.image}
+            alt={firstPlugin.imageAlt}
+            width="420"
+            height="420"
+            class="aspect-square w-full object-cover"
+          />
+        </div>
+      </div>
+
+      <div class="sm:col-span-7 flex flex-col justify-between gap-3">
+        <div>
+          <span
+            id="showcase-badge"
+            class="inline-flex items-center rounded border border-[#1e2c42] bg-[#0e1522] px-2 py-0.5 font-mono text-xs text-[#2ee6c5]"
+          >
+            {firstPlugin.accentBadge}
+          </span>
+          <h2 id="showcase-title" class="mt-2 text-lg font-semibold text-white">
+            {firstPlugin.name}
+          </h2>
+        </div>
+
+        <div id="showcase-cmd-tabs" class="flex flex-wrap gap-2">
+          {
+            firstPlugin.interactiveCommands.map((sample, cIdx) => (
+              <button
+                type="button"
+                data-cmd-index={cIdx}
+                class:list={[
+                  'rounded-lg border px-2 py-1 font-mono text-xs transition-colors duration-200',
+                  cIdx === 0
+                    ? 'border-[#2ee6c5] bg-[#152033] text-white'
+                    : 'border-[#1e2c42] bg-[#0e1522] text-[#a1a1aa] hover:border-[#2d405e] hover:text-white',
+                ]}
+              >
+                {sample.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="rounded-lg border border-[#1e2c42] bg-[#0e1522] p-3 font-mono text-xs">
+          <div class="flex items-center justify-between gap-2 border-b border-[#1e2c42] pb-2">
+            <span class="flex items-center gap-2 truncate text-[#2ee6c5]">
+              <span class="inline-block h-2 w-1.5 bg-[#2ee6c5] animate-pulse" aria-hidden="true"></span>
+              <span id="showcase-cmd-line" class="truncate">{firstPlugin.interactiveCommands[0].cmd}</span>
+            </span>
+            <button
+              type="button"
+              id="showcase-copy-btn"
+              class="inline-flex shrink-0 items-center gap-1 rounded border border-[#1e2c42] bg-[#152033] px-2 py-0.5 text-xs text-[#d4d4d8] transition-colors duration-200 hover:border-[#2d405e] hover:text-white"
+            >
+              <PhIcon name="copy" size={12} />
+              <span>Copiar</span>
+            </button>
+          </div>
+          <div id="showcase-output" class="mt-2 space-y-1 text-[#d4d4d8]">
+            {firstPlugin.interactiveCommands[0].lines.map((line) => (
+              <p class="leading-relaxed">{line}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 flex items-center justify-between border-t border-[#1e2c42] pt-3 text-xs">
+      <a
+        id="showcase-plugin-link"
+        href={`/plugins/${firstPlugin.slug}`}
+        class="inline-flex items-center gap-1 font-medium text-[#a1a1aa] transition-colors duration-300 hover:text-white"
+      >
+        <span>Ver ficha técnica</span>
+        <PhIcon name="arrow-up-right" size={13} />
+      </a>
+      <a
+        id="showcase-wiki-link"
+        href={firstPlugin.wikiEntry}
+        class="inline-flex items-center gap-2 font-semibold text-white transition-opacity duration-300 hover:opacity-80"
+      >
+        <PhIcon name="book-open" size={14} />
+        <span>Abrir wiki completa</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="hero-showcase-data" set:html={JSON.stringify(PLUGINS)} />
+
+<script>
+  import gsap from 'gsap';
+
+  const showcaseRoot = document.getElementById('hero-showcase');
+  const dataEl = document.getElementById('hero-showcase-data');
+  const pluginsData = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+  if (showcaseRoot && pluginsData.length > 0) {
+    const tabs = Array.from(showcaseRoot.querySelectorAll('[data-showcase-tab]'));
+    const bodyEl = document.getElementById('showcase-body');
+    const imgEl = document.getElementById('showcase-image');
+    const titleEl = document.getElementById('showcase-title');
+    const badgeEl = document.getElementById('showcase-badge');
+    const statusEl = document.getElementById('showcase-status-label');
+    const cmdTabsContainer = document.getElementById('showcase-cmd-tabs');
+    const cmdLineEl = document.getElementById('showcase-cmd-line');
+    const outputEl = document.getElementById('showcase-output');
+    const copyBtn = document.getElementById('showcase-copy-btn');
+    const pluginLink = document.getElementById('showcase-plugin-link');
+    const wikiLink = document.getElementById('showcase-wiki-link');
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeSlug = pluginsData[0].slug;
+    let activeCmdIdx = 0;
+
+    function renderCommand(plugin: any) {
+      const sample = plugin.interactiveCommands[activeCmdIdx] || plugin.interactiveCommands[0];
+      if (cmdLineEl) cmdLineEl.textContent = sample.cmd;
+      if (outputEl) {
+        outputEl.innerHTML = '';
+        sample.lines.forEach((line: string) => {
+          const p = document.createElement('p');
+          p.className = 'leading-relaxed';
+          p.textContent = line;
+          outputEl.appendChild(p);
+        });
+        if (!prefersReduced) {
+          gsap.fromTo(
+            outputEl,
+            { autoAlpha: 0, y: 6 },
+            { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' }
+          );
+        }
+      }
+
+      if (cmdTabsContainer) {
+        const buttons = Array.from(cmdTabsContainer.querySelectorAll('button'));
+        buttons.forEach((btn, idx) => {
+          btn.className =
+            idx === activeCmdIdx
+              ? 'rounded-lg border px-2 py-1 font-mono text-xs transition-colors duration-200 border-[#2ee6c5] bg-[#152033] text-white'
+              : 'rounded-lg border px-2 py-1 font-mono text-xs transition-colors duration-200 border-[#1e2c42] bg-[#0e1522] text-[#a1a1aa] hover:border-[#2d405e] hover:text-white';
+        });
+      }
+    }
+
+    function applyPluginContent(slug: string, animate = true) {
+      const plugin = pluginsData.find((p: any) => p.slug === slug) || pluginsData[0];
+      activeSlug = plugin.slug;
+      activeCmdIdx = 0;
+
+      tabs.forEach((tab) => {
+        const selected = tab.getAttribute('data-showcase-tab') === slug;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.className = selected
+          ? 'rounded px-3 py-1 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 bg-white text-black'
+          : 'rounded px-3 py-1 text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 text-[#a1a1aa] hover:text-white';
+      });
+
+      if (imgEl) {
+        imgEl.setAttribute('src', plugin.image);
+        imgEl.setAttribute('alt', plugin.imageAlt);
+      }
+      if (titleEl) titleEl.textContent = plugin.name;
+      if (badgeEl) badgeEl.textContent = plugin.accentBadge;
+      if (statusEl) statusEl.textContent = plugin.platform;
+      if (pluginLink) pluginLink.setAttribute('href', `/plugins/${plugin.slug}`);
+      if (wikiLink) wikiLink.setAttribute('href', plugin.wikiEntry);
+
+      if (cmdTabsContainer) {
+        cmdTabsContainer.innerHTML = '';
+        plugin.interactiveCommands.forEach((sample: any, idx: number) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = sample.label;
+          btn.addEventListener('click', () => {
+            activeCmdIdx = idx;
+            renderCommand(plugin);
+          });
+          cmdTabsContainer.appendChild(btn);
+        });
+      }
+
+      renderCommand(plugin);
+
+      if (animate && bodyEl && !prefersReduced) {
+        gsap.fromTo(
+          bodyEl,
+          { autoAlpha: 0, y: 10 },
+          { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }
+        );
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const slug = tab.getAttribute('data-showcase-tab');
+        if (slug && slug !== activeSlug) applyPluginContent(slug, true);
+      });
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const txt = cmdLineEl?.textContent?.trim() ?? '';
+      const span = copyBtn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(txt);
+        if (span) span.textContent = 'Copiado';
+        window.setTimeout(() => {
+          if (span) span.textContent = 'Copiar';
+        }, 1400);
+      } catch {
+        if (span) span.textContent = 'Error';
+      }
+    });
+
+    applyPluginContent(activeSlug, false);
+  }
+</script>

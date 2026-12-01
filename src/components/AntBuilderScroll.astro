@@ -1,0 +1,312 @@
+---
+import PhIcon from './PhIcon.astro';
+
+const stages = [
+  {
+    code: '01',
+    tag: 'Cimiento',
+    title: 'Núcleo moderno en Java 21 sin NMS',
+    summary: 'Arquitectura limpia con HikariCP y SQLite WAL lista para cualquier servidor moderno.',
+  },
+  {
+    code: '02',
+    tag: 'Comercio',
+    title: 'TradeRoutes sobre rutas vivas',
+    summary: 'Caravanas físicas, cajas HMAC, bolsa dinámica, escoltas y eventos Top 3.',
+  },
+  {
+    code: '03',
+    tag: 'Puente IA',
+    title: 'Aicordia vía túnel MCP seguro',
+    summary: 'Cloudflare Durable Objects, PathGuard, validación YAML y rollback undo.',
+  },
+  {
+    code: '04',
+    tag: 'Colonia',
+    title: 'Documentación viva bloque a bloque',
+    summary: 'Cada módulo añade su ficha técnica, comandos y wiki lista para producción.',
+  },
+];
+---
+
+<section
+  id="ant-builder-section"
+  aria-label="Arquitectura modular construida bloque a bloque"
+  class="relative border-t border-[#1e2c42] bg-[#080d14]/70 py-16 lg:py-0"
+>
+  <div
+    id="ant-builder-stage"
+    class="mx-auto flex max-w-6xl flex-col justify-center px-6 lg:min-h-dvh lg:py-16"
+  >
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#2ee6c5]">
+          <PhIcon name="cube" size={14} />
+          <span>Método Primexis</span>
+        </p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+          Construimos sistemas bloque a bloque
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span id="builder-step-counter" class="font-mono text-xs text-[#2ee6c5] tabular-nums">
+          01 / 04
+        </span>
+        <div class="h-1 w-28 overflow-hidden rounded-full bg-[#1e2c42]">
+          <div
+            id="builder-progress-rail"
+            class="h-full w-full origin-left scale-x-0 bg-[#2ee6c5]"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <!-- Plano isometrico de construccion -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-3">
+          <div class="relative overflow-hidden rounded-xl border border-[#1e2c42] bg-[#080d14] p-6">
+            <div class="flex items-center justify-between border-b border-[#1e2c42] pb-3 font-mono text-xs text-[#9b9b9b]">
+              <span>blueprint.primexis.v1</span>
+              <span id="builder-blueprint-status" class="text-[#2ee6c5]">Ensamblando cimiento</span>
+            </div>
+
+            <div class="relative mt-4 flex items-center justify-center">
+              <svg
+                viewBox="0 0 420 340"
+                class="w-full max-w-md h-auto"
+                aria-hidden="true"
+              >
+                <!-- Rejilla de base isometrica -->
+                <polygon
+                  points="210,210 360,260 210,310 60,260"
+                  fill="#0e1522"
+                  stroke="#1e2c42"
+                  stroke-width="1.5"
+                />
+                <path
+                  d="M 110 244 L 260 294 M 160 227 L 310 277 M 110 277 L 260 227 M 160 294 L 310 244"
+                  stroke="#1e2c42"
+                  stroke-width="1"
+                  fill="none"
+                />
+
+                <!-- Ruta punteada que recorre la hormiga -->
+                <path
+                  id="ant-blueprint-trail"
+                  d="M 60 260 C 120 200, 150 250, 210 210 C 265 170, 290 225, 360 150"
+                  fill="none"
+                  stroke="#2ee6c5"
+                  stroke-width="2"
+                  stroke-dasharray="4 6"
+                />
+
+                <!-- Bloque 1: Cimiento Nucleo Paper -->
+                <g id="voxel-block-1">
+                  <polygon points="210,192 290,224 210,256 130,224" fill="#1e2c42" stroke="#2d405e" stroke-width="1.5" />
+                  <polygon points="130,224 210,256 210,282 130,250" fill="#0e1522" stroke="#2d405e" stroke-width="1.5" />
+                  <polygon points="210,256 290,224 290,250 210,282" fill="#152033" stroke="#2d405e" stroke-width="1.5" />
+                  <text x="210" y="230" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="600">
+                    JAVA 21 CORE
+                  </text>
+                </g>
+
+                <!-- Bloque 2: TradeRoutes (Izquierda) -->
+                <g id="voxel-block-2">
+                  <polygon points="150,128 214,154 150,180 86,154" fill="#152033" stroke="#2ee6c5" stroke-width="1.5" />
+                  <polygon points="86,154 150,180 150,214 86,188" fill="#0b1722" stroke="#2ee6c5" stroke-width="1.5" />
+                  <polygon points="150,180 214,154 214,188 150,214" fill="#0e1522" stroke="#2ee6c5" stroke-width="1.5" />
+                  <text x="150" y="159" text-anchor="middle" fill="#2ee6c5" font-family="monospace" font-size="10" font-weight="600">
+                    TRADEROUTES
+                  </text>
+                </g>
+
+                <!-- Bloque 3: Aicordia (Derecha) -->
+                <g id="voxel-block-3">
+                  <polygon points="270,128 334,154 270,180 206,154" fill="#152033" stroke="#ffffff" stroke-width="1.5" />
+                  <polygon points="206,154 270,180 270,214 206,188" fill="#0e1522" stroke="#ffffff" stroke-width="1.5" />
+                  <polygon points="270,180 334,154 334,188 270,214" fill="#1e2c42" stroke="#ffffff" stroke-width="1.5" />
+                  <text x="270" y="159" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="10" font-weight="600">
+                    AICORDIA MCP
+                  </text>
+                </g>
+
+                <!-- Bloque 4: Nucleo Superior Colonia + Sello -->
+                <g id="voxel-block-4">
+                  <polygon points="210,56 266,79 210,102 154,79" fill="#ffffff" stroke="#2ee6c5" stroke-width="1.5" />
+                  <polygon points="154,79 210,102 210,132 154,109" fill="#2ee6c5" stroke="#2ee6c5" stroke-width="1.5" />
+                  <polygon points="210,102 266,79 266,109 210,132" fill="#9b9b9b" stroke="#2ee6c5" stroke-width="1.5" />
+                  <text x="210" y="83" text-anchor="middle" fill="#080d14" font-family="monospace" font-size="10" font-weight="700">
+                    PRIMEXIS WIKI
+                  </text>
+                </g>
+              </svg>
+
+              <!-- Sello hormiga constructora flotante -->
+              <div
+                id="ant-crest-badge"
+                class="absolute bottom-2 right-2 flex items-center gap-2 rounded-xl border border-[#1e2c42] bg-[#0e1522] px-3 py-2"
+              >
+                <img
+                  src="/images/primexis-logo.jpg"
+                  alt="Emblema hormiga constructora Primexis Studios"
+                  width="32"
+                  height="32"
+                  class="h-8 w-8 rounded-lg border border-[#2d405e] object-cover"
+                />
+                <div class="text-left">
+                  <p class="font-mono text-xs font-semibold text-white">Primexis</p>
+                  <p class="font-mono text-xs text-[#2ee6c5]">Builder Engine</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Pasos sincronizados con scroll -->
+      <div class="lg:col-span-6 flex flex-col gap-3">
+        {
+          stages.map((item, idx) => (
+            <div
+              data-builder-card={idx}
+              class:list={[
+                'rounded-2xl border p-4 transition-colors duration-300',
+                idx === 0
+                  ? 'border-[#2ee6c5] bg-[#0e1522]'
+                  : 'border-[#1e2c42] bg-[#0e1522]/60 opacity-60',
+              ]}
+            >
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e2c42] bg-[#152033] font-mono text-xs font-semibold text-[#2ee6c5]">
+                    {item.code}
+                  </span>
+                  <h3 class="text-base font-semibold text-white">{item.title}</h3>
+                </div>
+                <span class="font-mono text-xs text-[#9b9b9b]">{item.tag}</span>
+              </div>
+              <p class="mt-2 pl-11 text-sm text-[#a1a1aa]">{item.summary}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.getElementById('ant-builder-section');
+  const stage = document.getElementById('ant-builder-stage');
+  const cards = Array.from(document.querySelectorAll('[data-builder-card]')) as HTMLElement[];
+  const counterEl = document.getElementById('builder-step-counter');
+  const statusEl = document.getElementById('builder-blueprint-status');
+  const railEl = document.getElementById('builder-progress-rail');
+  const trailPath = document.getElementById('ant-blueprint-trail') as SVGPathElement | null;
+
+  const statusLabels = [
+    'Ensamblando cimiento Java 21',
+    'Conectando rutas TradeRoutes',
+    'Abriendo túnel MCP Aicordia',
+    'Ecosistema y wikis listos',
+  ];
+
+  function activateStage(stepIdx: number) {
+    if (counterEl) {
+      counterEl.textContent = `0${stepIdx + 1} / 04`;
+    }
+    if (statusEl) {
+      statusEl.textContent = statusLabels[stepIdx] ?? statusLabels[0];
+    }
+    cards.forEach((card, idx) => {
+      const active = idx <= stepIdx;
+      const focused = idx === stepIdx;
+      card.style.opacity = active ? '1' : '0.5';
+      card.style.borderColor = focused ? '#2ee6c5' : active ? '#2d405e' : '#1e2c42';
+    });
+  }
+
+  if (section && stage) {
+    const trailLength = trailPath ? trailPath.getTotalLength() : 360;
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const isDesktop = context.conditions?.isDesktop ?? false;
+        const reduceMotion = context.conditions?.reduceMotion ?? false;
+
+        if (!isDesktop || reduceMotion) {
+          gsap.set(['#voxel-block-1', '#voxel-block-2', '#voxel-block-3', '#voxel-block-4', '#ant-crest-badge'], {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+          });
+          if (trailPath) {
+            trailPath.style.strokeDasharray = '4 6';
+            trailPath.style.strokeDashoffset = '0';
+          }
+          if (railEl) {
+            railEl.style.transform = 'scaleX(1)';
+          }
+          activateStage(3);
+          return () => {};
+        }
+
+        gsap.set(['#voxel-block-2', '#voxel-block-3', '#voxel-block-4'], {
+          autoAlpha: 0,
+          y: -48,
+          scale: 0.92,
+          transformOrigin: 'center center',
+        });
+        gsap.set('#voxel-block-1', { autoAlpha: 1, y: 0, scale: 1 });
+        gsap.set('#ant-crest-badge', { autoAlpha: 0, y: 16 });
+        if (trailPath) {
+          trailPath.style.strokeDasharray = `${trailLength}`;
+          trailPath.style.strokeDashoffset = `${trailLength}`;
+        }
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            pin: true,
+            start: 'top top',
+            end: '+=1600',
+            scrub: 0.8,
+            onUpdate: (self) => {
+              const p = self.progress;
+              if (railEl) {
+                railEl.style.transform = `scaleX(${Math.max(0.08, p)})`;
+              }
+              const stepIdx = p < 0.28 ? 0 : p < 0.56 ? 1 : p < 0.84 ? 2 : 3;
+              activateStage(stepIdx);
+            },
+          },
+        });
+
+        tl.to(trailPath, { strokeDashoffset: 0, duration: 1, ease: 'none' }, 0)
+          .to('#voxel-block-2', { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, 0.22)
+          .to('#voxel-block-3', { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, 0.5)
+          .to('#voxel-block-4', { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: 'power2.out' }, 0.78)
+          .to('#ant-crest-badge', { autoAlpha: 1, y: 0, duration: 0.25, ease: 'power2.out' }, 0.85);
+
+        return () => {
+          tl.kill();
+        };
+      }
+    );
+
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    });
+  }
+</script>
