@@ -13,14 +13,14 @@ const { plugin } = Astro.props;
   data-plugin-card
   data-tilt
   data-category={plugin.category}
-  data-search={`${plugin.name} ${plugin.tagline} ${plugin.summary} ${plugin.category}`.toLowerCase()}
-  class="group tilt-surface flex flex-col justify-between rounded-3xl border border-[#1e2c42] bg-[#0e1522] p-3 hover:border-[#2d405e]"
+  data-search={`${plugin.name} ${plugin.tagline} ${plugin.taglineEn} ${plugin.summary} ${plugin.category}`.toLowerCase()}
+  class="group tilt-surface flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3 hover:border-[var(--border-strong)]"
 >
   <div class="flex flex-1 flex-col justify-between">
     <div>
       <a
         href={`/plugins/${plugin.slug}`}
-        class="relative block overflow-hidden rounded-xl border border-[#1e2c42] bg-[#080d14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        class="relative block overflow-hidden rounded-2xl border border-[var(--border)] bg-[#060d16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       >
         <img
           src={plugin.image}
@@ -28,62 +28,65 @@ const { plugin } = Astro.props;
           width="640"
           height="640"
           loading="lazy"
-          class="aspect-square w-full object-cover grayscale brightness-95 contrast-105 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grayscale-0 group-hover:brightness-100 group-hover:contrast-100 group-hover:scale-[1.04]"
+          class="aspect-square w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
         />
 
         <div class="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#080d14]/90 px-3 py-1 text-xs font-medium text-white">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#2ee6c5]" aria-hidden="true"></span>
-            <span>{plugin.category}</span>
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#060d16]/90 px-3 py-1 text-xs font-medium text-[#f0f8fb]">
+            <span class="lang-es">{plugin.category}</span>
+            <span class="lang-en">{plugin.categoryEn}</span>
           </span>
 
-          <span class="rounded-lg border border-[#1e2c42] bg-[#080d14]/90 px-2 py-1 font-mono text-xs text-[#2ee6c5]">
+          <span class="rounded-full border border-[#2ee6c5]/35 bg-[#060d16]/90 px-2.5 py-1 font-mono text-xs text-[#2ee6c5]">
             v{plugin.version}
           </span>
         </div>
       </a>
 
-      <div class="px-3 pt-4">
-        <h3 class="text-2xl font-semibold text-white">
+      <div class="px-3 pt-5">
+        <h3 class="font-display text-2xl font-medium text-[var(--text)]">
           <a
             href={`/plugins/${plugin.slug}`}
-            class="rounded transition-opacity duration-300 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            class="rounded transition-opacity duration-200 hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {plugin.name}
           </a>
         </h3>
 
-        <p class="mt-2 text-sm text-[#a1a1aa]">{plugin.tagline}</p>
+        <p class="mt-2 text-sm text-[var(--text-muted)]">
+          <span class="lang-es">{plugin.tagline}</span>
+          <span class="lang-en">{plugin.taglineEn}</span>
+        </p>
 
-        <div class="mt-4 flex flex-wrap gap-2 font-mono text-xs text-[#d4d4d8]">
-          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1">
+        <div class="mt-4 flex flex-wrap gap-2 font-mono text-xs text-[var(--text-muted)]">
+          <span class="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1">
             {plugin.platform}
           </span>
-          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1">
+          <span class="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1">
             {plugin.javaVersion}
           </span>
-          <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1 text-[#2ee6c5]">
-            {plugin.wikiCountLabel}
+          <span class="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1">
+            <span class="lang-es">{plugin.wikiCountLabel}</span>
+            <span class="lang-en">{plugin.wikiCountLabelEn}</span>
           </span>
         </div>
       </div>
     </div>
 
-    <div class="mt-6 flex items-center justify-between gap-3 border-t border-[#1e2c42] px-3 pt-4 pb-1">
+    <div class="mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] px-3 pt-4 pb-1">
       <a
         href={plugin.wikiEntry}
-        class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e4e4e7] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       >
-        <PhIcon name="book-open" size={16} />
-        <span>Abrir wiki</span>
+        <PhIcon name="book-open" size={15} />
+        <span data-i18n="catalog.openWiki">Abrir wiki</span>
       </a>
 
       <a
         href={`/plugins/${plugin.slug}`}
-        class="inline-flex items-center gap-1 rounded-lg border border-[#1e2c42] bg-[#152033] px-3 py-2 text-sm font-semibold text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#2d405e] hover:bg-[#1e2c42] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        class="inline-flex h-10 items-center justify-center rounded-full border border-[var(--border-strong)] px-5 text-sm font-medium text-[var(--text)] transition-colors duration-200 hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       >
-        <span>Ver plugin</span>
-        <PhIcon name="arrow-up-right" size={15} />
+        <span data-i18n="catalog.viewPlugin">Ver detalles</span>
       </a>
     </div>
   </div>

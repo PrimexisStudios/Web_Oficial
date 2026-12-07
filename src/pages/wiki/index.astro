@@ -5,46 +5,60 @@ import PhIcon from '../../components/PhIcon.astro';
 import { PLUGINS } from '../../data/plugins';
 
 const entries = await getCollection('wiki');
+const enEntries = await getCollection('wikiEn');
+const enMap = new Map(enEntries.map((item) => [item.id, item]));
 
 const grouped = PLUGINS.map((plugin) => ({
   plugin,
   articles: entries
     .filter((entry) => entry.data.plugin === plugin.slug)
-    .sort((a, b) => a.data.order - b.data.order),
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((entry) => ({
+      es: entry,
+      en: enMap.get(entry.id) ?? null,
+    })),
 }));
 ---
 
 <BaseLayout
   title="Centro de Wikis · Primexis Studios"
-  description="Documentación técnica completa por plugin de Primexis Studios: instalación, comandos, permisos, configuración YAML y arquitectura."
+  description="Documentación técnica completa por plugin de Primexis Studios en español e inglés."
 >
-  <section class="mx-auto max-w-6xl px-6 py-16">
+  <section class="mx-auto max-w-[1400px] px-6 py-16 lg:px-10">
     <div class="max-w-[680px]">
-      <p class="font-mono text-xs uppercase tracking-wider text-[#2ee6c5]">Documentación oficial</p>
-      <h1 class="mt-2 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+      <p data-i18n="wiki.eyebrow" class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+        Documentación oficial
+      </p>
+      <h1 data-i18n="wiki.heading" class="mt-2 font-display text-4xl font-medium tracking-tight text-[var(--text)] md:text-5xl">
         Wikis técnicas por plugin
       </h1>
-      <p class="mt-4 text-base text-[#a1a1aa]">
-        Accede a las guías organizadas de cada producto o filtra por comando, archivo YAML o concepto en el buscador rápido.
+      <p data-i18n="wiki.lead" class="mt-4 text-base text-[var(--text-muted)]">
+        Guías paso a paso para usuarios, administradores y desarrolladores.
       </p>
     </div>
 
-    <div class="mt-10 rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-4">
+    <div class="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 backdrop-blur-md">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="relative flex-1">
-          <span class="pointer-events-none absolute left-3 top-2.5 text-[#9b9b9b]">
+          <span class="pointer-events-none absolute left-3.5 top-2.5 text-[var(--text-faint)]">
             <PhIcon name="magnifying-glass" size={16} />
           </span>
           <input
             id="wiki-search-input"
             type="search"
             aria-label="Buscar en las wikis"
-            placeholder="Buscar artículos por tema, comando, YAML o plugin (pulsa / para enfocar)..."
-            class="w-full rounded-lg border border-[#1e2c42] bg-[#152033] py-2 pl-9 pr-3 text-sm text-white placeholder-[#71717a] focus:border-white focus:outline-none"
+            data-i18n-placeholder="wiki.searchPlaceholder"
+            placeholder="Buscar artículos por tema, comando o YAML (pulsa /)..."
+            class="w-full rounded-full border border-[var(--border)] bg-[var(--bg-solid)] py-2 pl-10 pr-4 text-sm text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--border-strong)] focus:outline-none"
           />
         </div>
-        <span id="wiki-search-count" class="font-mono text-xs text-[#9b9b9b] tabular-nums">
-          {entries.length} artículos indexados
+        <span
+          id="wiki-search-count"
+          data-total-count={entries.length}
+          class="font-mono text-xs text-[var(--text-muted)] tabular-nums"
+        >
+          <span class="lang-es">{entries.length} artículos indexados</span>
+          <span class="lang-en">{entries.length} indexed chapters</span>
         </span>
       </div>
     </div>
@@ -52,8 +66,8 @@ const grouped = PLUGINS.map((plugin) => ({
     <div class="mt-12 space-y-12" id="wiki-groups">
       {
         grouped.map(({ plugin, articles }) => (
-          <section data-wiki-group class="rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-6">
-            <div class="flex flex-col justify-between gap-4 border-b border-[#1e2c42] pb-6 md:flex-row md:items-center">
+          <section data-wiki-group class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 backdrop-blur-md">
+            <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 md:flex-row md:items-center">
               <div class="flex items-center gap-4">
                 <img
                   src={plugin.image}
@@ -61,57 +75,69 @@ const grouped = PLUGINS.map((plugin) => ({
                   width="56"
                   height="56"
                   loading="lazy"
-                  class="h-14 w-14 shrink-0 rounded-xl border border-[#1e2c42] object-cover grayscale transition-all duration-300 hover:grayscale-0"
+                  class="h-14 w-14 shrink-0 rounded-xl border border-[var(--border)] bg-[#060d16] object-cover"
                 />
                 <div>
                   <div class="flex flex-wrap items-center gap-3">
-                    <h2 class="text-2xl font-semibold text-white">{plugin.name}</h2>
-                    <span class="rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1 font-mono text-xs text-[#2ee6c5]">
+                    <h2 class="font-display text-2xl font-medium text-[var(--text)]">{plugin.name}</h2>
+                    <span class="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                       v{plugin.version}
                     </span>
                   </div>
-                  <p class="mt-2 text-sm text-[#a1a1aa]">{plugin.tagline}</p>
+                  <p class="mt-2 text-sm text-[var(--text-muted)]">
+                    <span class="lang-es">{plugin.tagline}</span>
+                    <span class="lang-en">{plugin.taglineEn}</span>
+                  </p>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-3">
                 <a
                   href={`/plugins/${plugin.slug}`}
-                  class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#152033] px-3 py-2 text-sm font-semibold text-white transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#1e2c42]"
+                  class="inline-flex h-10 items-center justify-center rounded-full border border-[var(--border-strong)] px-5 text-sm font-medium text-[var(--text)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
                 >
-                  <span>Ficha del plugin</span>
+                  <span data-i18n="catalog.viewDetails">Ver ficha</span>
                 </a>
                 <a
                   href={plugin.wikiEntry}
-                  class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-colors duration-300 hover:bg-[#e4e4e7]"
+                  class="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
                 >
                   <PhIcon name="book-open" size={16} />
-                  <span>Empezar wiki</span>
+                  <span data-i18n="catalog.openWiki">Ir a la wiki</span>
                 </a>
               </div>
             </div>
 
             <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {articles.map((entry) => {
-                const slugPart = entry.id.replace(`${entry.data.plugin}/`, '');
-                const searchBlob = `${plugin.name} ${entry.data.title} ${entry.data.description} ${entry.data.section}`.toLowerCase();
+              {articles.map(({ es, en }) => {
+                const slugPart = es.id.replace(`${es.data.plugin}/`, '');
+                const searchBlob = `${plugin.name} ${es.data.title} ${es.data.description} ${es.data.section} ${en?.data.title ?? ''} ${en?.data.description ?? ''} ${en?.data.section ?? ''}`.toLowerCase();
                 return (
                   <a
-                    href={`/wiki/${entry.data.plugin}/${slugPart}`}
+                    href={`/wiki/${es.data.plugin}/${slugPart}`}
                     data-wiki-article
                     data-search={searchBlob}
-                    class="flex flex-col justify-between rounded-lg border border-[#1e2c42] bg-[#152033] p-4 transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#1e2c42]"
+                    class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 transition-colors duration-200 hover:border-[var(--border-strong)]"
                   >
                     <div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs text-[#2ee6c5]">{entry.data.section}</span>
-                        <span class="font-mono text-xs text-[#71717a] tabular-nums">0{entry.data.order}</span>
+                        <span class="font-mono text-xs text-[var(--accent)]">
+                          <span class="lang-es">{es.data.section}</span>
+                          <span class="lang-en">{en?.data.section ?? es.data.section}</span>
+                        </span>
+                        <span class="font-mono text-xs text-[var(--text-faint)] tabular-nums">0{es.data.order}</span>
                       </div>
-                      <h3 class="mt-2 text-base font-semibold text-white">{entry.data.title}</h3>
-                      <p class="mt-1 text-xs text-[#a1a1aa]">{entry.data.description}</p>
+                      <h3 class="mt-2 font-display text-base font-medium text-[var(--text)]">
+                        <span class="lang-es">{es.data.title}</span>
+                        <span class="lang-en">{en?.data.title ?? es.data.title}</span>
+                      </h3>
+                      <p class="mt-1 text-xs text-[var(--text-muted)]">
+                        <span class="lang-es">{es.data.description}</span>
+                        <span class="lang-en">{en?.data.description ?? es.data.description}</span>
+                      </p>
                     </div>
-                    <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-white">
-                      <span>Leer capítulo</span>
+                    <span class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--text)]">
+                      <span data-i18n="wiki.readChapter">Leer capítulo</span>
                       <PhIcon name="arrow-right" size={12} />
                     </span>
                   </a>
@@ -125,78 +151,108 @@ const grouped = PLUGINS.map((plugin) => ({
 
     <div
       id="wiki-empty-state"
-      class="mt-8 hidden rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-12 text-center"
+      class="mt-8 hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-12 text-center backdrop-blur-md"
     >
-      <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-lg border border-[#1e2c42] bg-[#152033] text-white">
+      <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text)]">
         <PhIcon name="book-open" size={24} />
       </div>
-      <h2 class="mt-4 text-xl font-semibold text-white">Sin artículos coincidentes</h2>
-      <p class="mt-2 text-sm text-[#a1a1aa]">
+      <h2 data-i18n="wiki.emptyTitle" class="mt-4 font-display text-xl font-medium text-[var(--text)]">
+        Sin artículos coincidentes
+      </h2>
+      <p data-i18n="wiki.emptyDesc" class="mt-2 text-sm text-[var(--text-muted)]">
         Prueba con otro término como instalación, comandos, YAML, SQLite o Cloudflare.
       </p>
       <button
         type="button"
         id="reset-wiki-search"
-        class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black transition-colors duration-300 hover:bg-[#e4e4e7]"
+        class="mt-6 inline-flex h-10 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
       >
-        <span>Ver todas las guías</span>
+        <span data-i18n="wiki.resetSearch">Ver todas las guías</span>
       </button>
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  const input = document.getElementById('wiki-search-input') as HTMLInputElement | null;
-  const groups = Array.from(document.querySelectorAll('[data-wiki-group]')) as HTMLElement[];
-  const countEl = document.getElementById('wiki-search-count');
-  const emptyState = document.getElementById('wiki-empty-state');
-  const resetBtn = document.getElementById('reset-wiki-search');
+  let wikiSearchAbort: AbortController | null = null;
 
-  function updateSearch() {
-    const query = (input?.value ?? '').trim().toLowerCase();
-    let totalVisible = 0;
+  function initWikiIndexSearch() {
+    if (wikiSearchAbort) {
+      wikiSearchAbort.abort();
+      wikiSearchAbort = null;
+    }
 
-    groups.forEach((group) => {
-      const items = Array.from(group.querySelectorAll('[data-wiki-article]')) as HTMLElement[];
-      let groupVisible = 0;
+    const input = document.getElementById('wiki-search-input') as HTMLInputElement | null;
+    const groups = Array.from(document.querySelectorAll('[data-wiki-group]')) as HTMLElement[];
+    const countEl = document.getElementById('wiki-search-count');
+    const emptyState = document.getElementById('wiki-empty-state');
+    const resetBtn = document.getElementById('reset-wiki-search');
+    if (!input || input.dataset.searchBound === '1') return;
+    input.dataset.searchBound = '1';
 
-      items.forEach((item) => {
-        const hay = item.dataset.search ?? '';
-        const match = query === '' || hay.includes(query);
-        item.classList.toggle('hidden', !match);
-        if (match) {
-          groupVisible++;
-          totalVisible++;
-        }
+    wikiSearchAbort = new AbortController();
+
+    function updateSearch() {
+      const query = (input?.value ?? '').trim().toLowerCase();
+      let totalVisible = 0;
+
+      groups.forEach((group) => {
+        const items = Array.from(group.querySelectorAll('[data-wiki-article]')) as HTMLElement[];
+        let groupVisible = 0;
+
+        items.forEach((item) => {
+          const hay = item.dataset.search ?? '';
+          const match = query === '' || hay.includes(query);
+          item.classList.toggle('hidden', !match);
+          if (match) {
+            groupVisible++;
+            totalVisible++;
+          }
+        });
+
+        group.classList.toggle('hidden', groupVisible === 0);
       });
 
-      group.classList.toggle('hidden', groupVisible === 0);
-    });
-
-    if (countEl) {
-      countEl.textContent = `${totalVisible} artículos visibles`;
+      if (countEl) {
+        const isEn = document.documentElement.dataset.lang === 'en';
+        countEl.textContent = isEn
+          ? `${totalVisible} visible chapters`
+          : `${totalVisible} artículos visibles`;
+      }
+      emptyState?.classList.toggle('hidden', totalVisible > 0);
     }
-    emptyState?.classList.toggle('hidden', totalVisible > 0);
-  }
 
-  input?.addEventListener('input', updateSearch);
+    input.addEventListener('input', updateSearch);
+    window.addEventListener('primexis:langchange', updateSearch, { signal: wikiSearchAbort.signal });
 
-  resetBtn?.addEventListener('click', () => {
-    if (input) {
+    resetBtn?.addEventListener('click', () => {
       input.value = '';
       updateSearch();
       input.focus();
-    }
-  });
+    });
 
-  window.addEventListener('keydown', (event) => {
-    if (
-      event.key === '/' &&
-      document.activeElement?.tagName !== 'INPUT' &&
-      document.activeElement?.tagName !== 'TEXTAREA'
-    ) {
-      event.preventDefault();
-      input?.focus();
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          event.key === '/' &&
+          document.activeElement?.tagName !== 'INPUT' &&
+          document.activeElement?.tagName !== 'TEXTAREA'
+        ) {
+          event.preventDefault();
+          input.focus();
+        }
+      },
+      { signal: wikiSearchAbort.signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initWikiIndexSearch);
+  document.addEventListener('astro:before-swap', () => {
+    if (wikiSearchAbort) {
+      wikiSearchAbort.abort();
+      wikiSearchAbort = null;
     }
   });
+  initWikiIndexSearch();
 </script>

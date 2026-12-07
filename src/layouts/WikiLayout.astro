@@ -7,20 +7,35 @@ import { PLUGINS, type PluginDefinition } from '../data/plugins';
 
 interface Props {
   entry: CollectionEntry<'wiki'>;
+  enEntry?: CollectionEntry<'wikiEn'> | null;
   plugin: PluginDefinition;
   pluginEntries: CollectionEntry<'wiki'>[];
+  enPluginEntries?: CollectionEntry<'wikiEn'>[];
   headings: MarkdownHeading[];
+  enHeadings?: MarkdownHeading[];
 }
 
-const { entry, plugin, pluginEntries, headings } = Astro.props;
+const {
+  entry,
+  enEntry = null,
+  plugin,
+  pluginEntries,
+  enPluginEntries = [],
+  headings,
+  enHeadings = [],
+} = Astro.props;
 
 const sortedEntries = [...pluginEntries].sort((a, b) => a.data.order - b.data.order);
+const enMap = new Map(enPluginEntries.map((item) => [item.id, item]));
+
 const currentIndex = sortedEntries.findIndex((item) => item.id === entry.id);
 const prevEntry = currentIndex > 0 ? sortedEntries[currentIndex - 1] : null;
 const nextEntry =
   currentIndex >= 0 && currentIndex < sortedEntries.length - 1
     ? sortedEntries[currentIndex + 1]
     : null;
+const prevEn = prevEntry ? enMap.get(prevEntry.id) ?? null : null;
+const nextEn = nextEntry ? enMap.get(nextEntry.id) ?? null : null;
 
 const sectionsMap = new Map<string, CollectionEntry<'wiki'>[]>();
 for (const item of sortedEntries) {
@@ -29,9 +44,11 @@ for (const item of sortedEntries) {
   sectionsMap.set(item.data.section, list);
 }
 const sections = Array.from(sectionsMap.entries());
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
-function toWikiHref(item: CollectionEntry<'wiki'>): string {
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocEnHeadings = enHeadings.filter((h) => h.depth === 2 || h.depth === 3);
+
+function toWikiHref(item: CollectionEntry<'wiki'> | CollectionEntry<'wikiEn'>): string {
   const slugPart = item.id.replace(`${item.data.plugin}/`, '');
   return `/wiki/${item.data.plugin}/${slugPart}`;
 }
@@ -44,21 +61,25 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
   <div
     id="wiki-reading-progress"
     aria-hidden="true"
-    class="wiki-progress-bar fixed top-0 left-0 right-0 z-[55] h-0.5 bg-[#2ee6c5]"
+    class="wiki-progress-bar fixed top-0 left-0 right-0 z-[55] h-0.5 bg-[var(--accent)]"
   ></div>
 
-  <div class="mx-auto max-w-6xl px-6 py-12">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#1e2c42] pb-4">
-      <nav aria-label="Ruta de documentación" class="flex flex-wrap items-center gap-2 text-xs text-[#9b9b9b]">
-        <a href="/" class="transition-colors duration-300 hover:text-white">Inicio</a>
+  <div class="mx-auto max-w-[1480px] px-6 py-12 lg:px-10">
+    <!-- Top Breadcrumb Bar -->
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+      <nav aria-label="Ruta de documentación" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-faint)]">
+        <a href="/" data-i18n="nav.home" class="transition-colors duration-200 hover:text-[var(--text)]">Inicio</a>
         <PhIcon name="caret-right" size={12} />
-        <a href="/wiki" class="transition-colors duration-300 hover:text-white">Wikis</a>
+        <a href="/wiki" data-i18n="nav.wikis" class="transition-colors duration-200 hover:text-[var(--text)]">Wikis</a>
         <PhIcon name="caret-right" size={12} />
-        <a href={`/plugins/${plugin.slug}`} class="transition-colors duration-300 hover:text-white">
+        <a href={`/wiki/${plugin.slug}`} class="transition-colors duration-200 hover:text-[var(--text)]">
           {plugin.name}
         </a>
         <PhIcon name="caret-right" size={12} />
-        <span class="text-white font-medium">{entry.data.title}</span>
+        <span class="font-medium text-[var(--text)]">
+          <span class="lang-es">{entry.data.title}</span>
+          <span class="lang-en">{enEntry?.data.title ?? entry.data.title}</span>
+        </span>
       </nav>
 
       <button
@@ -66,41 +87,46 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
         id="wiki-sidebar-toggle"
         aria-expanded="false"
         aria-controls="wiki-sidebar"
-        class="lg:hidden inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-xs font-semibold text-white transition-colors duration-300 hover:bg-[#152033]"
+        class="lg:hidden inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-medium text-[var(--text)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
       >
         <PhIcon name="list" size={16} />
-        <span>Capítulos de {plugin.name}</span>
+        <span class="lang-es">Capítulos de {plugin.name}</span>
+        <span class="lang-en">{plugin.name} Chapters</span>
       </button>
     </div>
 
-    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      <aside id="wiki-sidebar" class="hidden lg:block lg:col-span-3">
-        <div class="sticky top-24 flex flex-col gap-6">
-          <div class="rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-2">
-            <p class="px-2 py-1 text-xs font-medium text-[#9b9b9b]">Cambiar de wiki</p>
-            <div class="mt-2 flex flex-col gap-1">
+    <!-- 3-Column Spacious Editorial Wiki Layout for 1080p+ -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[276px_minmax(0,1fr)] xl:grid-cols-[292px_minmax(0,1fr)_240px] xl:gap-10">
+      <!-- Left Sidebar: Plugin Switcher + Section Chapters -->
+      <aside id="wiki-sidebar" class="hidden lg:block">
+        <div class="sticky top-20 flex flex-col gap-5">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3 backdrop-blur-md">
+            <p class="px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-faint)]">
+              Plugins
+            </p>
+            <div class="mt-2 flex flex-col gap-1.5">
               {
                 PLUGINS.map((item) => (
                   <a
                     href={item.wikiEntry}
                     class:list={[
-                      'flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium transition-colors duration-300',
+                      'flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors duration-200',
                       item.slug === plugin.slug
-                        ? 'bg-[#1e2c42] text-white'
-                        : 'text-[#a1a1aa] hover:bg-[#152033] hover:text-white',
+                        ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]',
                     ]}
                   >
-                    <span class="flex items-center gap-2 min-w-0">
+                    <span class="flex items-center gap-2.5 min-w-0">
                       <img
                         src={item.image}
                         alt={item.name}
-                        width="28"
-                        height="28"
-                        class="h-7 w-7 shrink-0 rounded border border-[#2d405e] object-cover"
+                        width="30"
+                        height="30"
+                        class="h-7 w-7 shrink-0 rounded-lg border border-[var(--border)] bg-[#060d16] object-cover"
                       />
                       <span class="truncate">{item.name.replace('Primexis ', '')}</span>
                     </span>
-                    <span class="font-mono text-xs text-[#9b9b9b] shrink-0">v{item.version}</span>
+                    <span class="font-mono text-xs opacity-75 shrink-0">v{item.version}</span>
                   </a>
                 ))
               }
@@ -109,84 +135,122 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
 
           <nav
             aria-label={`Navegación de wiki ${plugin.name}`}
-            class="rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-4"
+            class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-4 backdrop-blur-md"
           >
             <div class="flex flex-col gap-6">
               {
-                sections.map(([sectionName, items]) => (
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-[#9b9b9b]">
-                      {sectionName}
-                    </p>
-                    <ul class="mt-3 flex flex-col gap-1">
-                      {items.map((item) => {
-                        const isCurrent = item.id === entry.id;
-                        return (
-                          <li>
-                            <a
-                              href={toWikiHref(item)}
-                              aria-current={isCurrent ? 'page' : undefined}
-                              class:list={[
-                                'block rounded-lg px-3 py-2 text-sm transition-colors duration-300',
-                                isCurrent
-                                  ? 'bg-[#1e2c42] font-semibold text-white'
-                                  : 'text-[#a1a1aa] hover:bg-[#152033] hover:text-white',
-                              ]}
-                            >
-                              {item.data.title}
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                ))
+                sections.map(([sectionName, items]) => {
+                  const enSectionName =
+                    enMap.get(items[0].id)?.data.section ??
+                    (sectionName === 'Desarrolladores' ? 'Developers' : 'Users & Admins');
+                  return (
+                    <div>
+                      <p class="px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                        <span class="lang-es">{sectionName}</span>
+                        <span class="lang-en">{enSectionName}</span>
+                      </p>
+                      <ul class="mt-2.5 flex flex-col gap-1.5">
+                        {items.map((item) => {
+                          const isCurrent = item.id === entry.id;
+                          const itemEn = enMap.get(item.id);
+                          return (
+                            <li>
+                              <a
+                                href={toWikiHref(item)}
+                                aria-current={isCurrent ? 'page' : undefined}
+                                class:list={[
+                                  'flex items-start justify-between gap-3 rounded-xl px-3 py-2.5 text-[14px] leading-snug transition-colors duration-200',
+                                  isCurrent
+                                    ? 'bg-[var(--bg-subtle)] font-semibold text-[var(--text)] border border-[var(--border-strong)]'
+                                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text)]',
+                                ]}
+                              >
+                                <span>
+                                  <span class="lang-es">{item.data.title}</span>
+                                  <span class="lang-en">{itemEn?.data.title ?? item.data.title}</span>
+                                </span>
+                                <span class="mt-0.5 shrink-0 font-mono text-[11px] text-[var(--text-faint)] tabular-nums">
+                                  0{item.data.order}
+                                </span>
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })
               }
             </div>
           </nav>
         </div>
       </aside>
 
-      <article class="lg:col-span-6 min-w-0">
-        <header class="border-b border-[#1e2c42] pb-6">
-          <div class="flex flex-wrap items-center gap-3 text-xs text-[#9b9b9b]">
-            <img
-              src={plugin.image}
-              alt={plugin.name}
-              width="36"
-              height="36"
-              class="h-9 w-9 rounded-lg border border-[#1e2c42] object-cover"
-            />
-            <span class="rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-1 text-white">
-              {entry.data.section}
-            </span>
-            <span class="font-mono">Actualizado {entry.data.updatedAt}</span>
-          </div>
-          <h1 class="mt-4 text-3xl font-semibold tracking-tight text-white md:text-4xl">
-            {entry.data.title}
-          </h1>
-          <p class="mt-3 text-base text-[#a1a1aa]">{entry.data.description}</p>
-        </header>
+      <!-- Center Reading Column -->
+      <article class="min-w-0">
+        <div class="rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-7 sm:p-11 lg:p-12 backdrop-blur-md">
+          <header class="border-b border-[var(--border)] pb-8">
+            <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--text-faint)]">
+              <img
+                src={plugin.image}
+                alt={plugin.name}
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-xl border border-[var(--border)] bg-[#060d16] object-cover"
+              />
+              <span class="rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 py-1 font-mono text-xs text-[var(--accent)]">
+                <span class="lang-es">{entry.data.section}</span>
+                <span class="lang-en">{enEntry?.data.section ?? entry.data.section}</span>
+              </span>
+              <span class="rounded-full border border-[var(--border)] bg-[var(--bg-solid)] px-3.5 py-1 font-mono text-xs text-[var(--text-muted)]">
+                v{plugin.version}
+              </span>
+              <span class="font-mono text-xs">
+                <span data-i18n="wiki.updatedLabel">Actualizado</span> {entry.data.updatedAt}
+              </span>
+            </div>
 
-        <div class="wiki-prose mt-8" data-wiki-content>
-          <slot />
+            <h1 class="mt-6 font-display text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+              <span class="lang-es">{entry.data.title}</span>
+              <span class="lang-en">{enEntry?.data.title ?? entry.data.title}</span>
+            </h1>
+            <p class="mt-4 text-lg leading-relaxed text-[var(--text-muted)]">
+              <span class="lang-es">{entry.data.description}</span>
+              <span class="lang-en">{enEntry?.data.description ?? entry.data.description}</span>
+            </p>
+          </header>
+
+          <div class="wiki-prose mt-8" data-wiki-content>
+            <div class="lang-es">
+              <slot />
+            </div>
+            <div class="lang-en">
+              <slot name="en">
+                <slot />
+              </slot>
+            </div>
+          </div>
         </div>
 
+        <!-- Prev / Next Navigation Cards -->
         <nav
           aria-label="Navegación entre capítulos"
-          class="mt-12 grid grid-cols-1 gap-4 border-t border-[#1e2c42] pt-8 sm:grid-cols-2"
+          class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2"
         >
           {
             prevEntry ? (
               <a
                 href={toWikiHref(prevEntry)}
-                class="flex flex-col gap-1 rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-4 transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+                class="flex flex-col gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
               >
-                <span class="inline-flex items-center gap-2 text-xs text-[#9b9b9b]">
+                <span class="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-faint)]">
                   <PhIcon name="arrow-left" size={14} />
-                  <span>Capítulo anterior</span>
+                  <span data-i18n="wiki.prevChapter">Capítulo anterior</span>
                 </span>
-                <span class="text-sm font-semibold text-white">{prevEntry.data.title}</span>
+                <span class="font-display text-base font-medium text-[var(--text)]">
+                  <span class="lang-es">{prevEntry.data.title}</span>
+                  <span class="lang-en">{prevEn?.data.title ?? prevEntry.data.title}</span>
+                </span>
               </a>
             ) : (
               <div></div>
@@ -196,13 +260,16 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
             nextEntry ? (
               <a
                 href={toWikiHref(nextEntry)}
-                class="flex flex-col items-end gap-1 rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-4 text-right transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+                class="flex flex-col items-end gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 text-right backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)]"
               >
-                <span class="inline-flex items-center gap-2 text-xs text-[#9b9b9b]">
-                  <span>Siguiente capítulo</span>
+                <span class="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-faint)]">
+                  <span data-i18n="wiki.nextChapter">Siguiente capítulo</span>
                   <PhIcon name="arrow-right" size={14} />
                 </span>
-                <span class="text-sm font-semibold text-white">{nextEntry.data.title}</span>
+                <span class="font-display text-base font-medium text-[var(--text)]">
+                  <span class="lang-es">{nextEntry.data.title}</span>
+                  <span class="lang-en">{nextEn?.data.title ?? nextEntry.data.title}</span>
+                </span>
               </a>
             ) : (
               <div></div>
@@ -211,37 +278,80 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
         </nav>
       </article>
 
-      <aside class="hidden lg:block lg:col-span-3">
-        <div class="sticky top-24 rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-4">
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#9b9b9b]">
+      <!-- Right Sticky Table of Contents + Scroll-Spy -->
+      <aside class="hidden xl:block">
+        <div class="sticky top-20 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 backdrop-blur-md">
+          <p
+            data-i18n="wiki.onThisPage"
+            class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-faint)]"
+          >
             En esta página
           </p>
-          {
-            tocHeadings.length > 0 ? (
-              <ul class="mt-3 flex flex-col gap-2 text-sm">
-                {tocHeadings.map((heading) => (
-                  <li class={heading.depth === 3 ? 'pl-3' : ''}>
-                    <a
-                      href={`#${heading.slug}`}
-                      class="block text-[#a1a1aa] transition-colors duration-300 hover:text-white"
-                    >
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p class="mt-3 text-xs text-[#9b9b9b]">Artículo directo sin subsecciones adicionales.</p>
-            )
-          }
 
-          <div class="mt-6 border-t border-[#1e2c42] pt-4">
+          <div class="lang-es">
+            {
+              tocHeadings.length > 0 ? (
+                <ul class="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed">
+                  {tocHeadings.map((heading) => (
+                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
+                      <a
+                        href={`#${heading.slug}`}
+                        data-toc-link={heading.slug}
+                        class="block text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text)]"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p data-i18n="wiki.noSubsections" class="mt-3 text-xs text-[var(--text-faint)]">
+                  Artículo directo sin subsecciones adicionales.
+                </p>
+              )
+            }
+          </div>
+
+          <div class="lang-en">
+            {
+              tocEnHeadings.length > 0 ? (
+                <ul class="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed">
+                  {tocEnHeadings.map((heading) => (
+                    <li class={heading.depth === 3 ? 'pl-3' : ''}>
+                      <a
+                        href={`#${heading.slug}`}
+                        data-toc-link={heading.slug}
+                        class="block text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text)]"
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="mt-3 text-xs text-[var(--text-faint)]">
+                  Direct chapter without additional subsections.
+                </p>
+              )
+            }
+          </div>
+
+          <div class="mt-6 flex flex-col gap-3 border-t border-[var(--border)] pt-4">
             <a
               href={`/plugins/${plugin.slug}`}
-              class="inline-flex items-center gap-2 text-xs font-semibold text-white transition-opacity duration-300 hover:opacity-80"
+              class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text)] transition-colors duration-200 hover:text-[var(--accent)]"
             >
-              <PhIcon name="cube" size={14} />
-              <span>Ver ficha de {plugin.name}</span>
+              <PhIcon name="cube" size={15} />
+              <span data-i18n="wiki.techSheet">Ficha técnica</span>
+            </a>
+            <a
+              href="https://discord.gg/VPCrtP7nzX"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--accent)]"
+            >
+              <PhIcon name="chat-circle-dots" size={15} />
+              <span data-i18n="discord.label">Soporte Discord</span>
             </a>
           </div>
         </div>
@@ -250,57 +360,151 @@ function toWikiHref(item: CollectionEntry<'wiki'>): string {
   </div>
 
   <script>
-    const sidebarBtn = document.getElementById('wiki-sidebar-toggle');
-    const sidebarEl = document.getElementById('wiki-sidebar');
+    let wikiScrollAbort: AbortController | null = null;
+    let tocObserver: IntersectionObserver | null = null;
 
-    sidebarBtn?.addEventListener('click', () => {
-      const expanded = sidebarBtn.getAttribute('aria-expanded') === 'true';
-      sidebarBtn.setAttribute('aria-expanded', String(!expanded));
-      sidebarEl?.classList.toggle('hidden');
-    });
+    function getWikiLang() {
+      return document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+    }
 
-    const codeBlocks = document.querySelectorAll('[data-wiki-content] pre');
-    codeBlocks.forEach((pre) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'Copiar';
-      btn.className =
-        'absolute right-3 top-3 rounded-lg border border-[#1e2c42] bg-[#152033] px-2 py-1 font-sans text-xs font-medium text-[#d4d4d8] transition-colors duration-300 hover:border-[#2d405e] hover:text-white';
-      btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-        try {
-          await navigator.clipboard.writeText(code.trim());
-          btn.textContent = 'Copiado';
-          window.setTimeout(() => {
-            btn.textContent = 'Copiar';
-          }, 1600);
-        } catch {
-          btn.textContent = 'Error';
+    function refreshCopyButtonLabels() {
+      const lang = getWikiLang();
+      document.querySelectorAll('[data-wiki-copy-btn]').forEach((node) => {
+        const btn = node as HTMLButtonElement;
+        if (btn.dataset.copied === '1') {
+          btn.textContent = lang === 'en' ? 'Copied' : 'Copiado';
+        } else {
+          btn.textContent = lang === 'en' ? 'Copy' : 'Copiar';
         }
       });
-      pre.appendChild(btn);
-    });
-
-    const progressBar = document.getElementById('wiki-reading-progress');
-    if (progressBar) {
-      let ticking = false;
-      const updateProgress = () => {
-        ticking = false;
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 1;
-        progressBar.style.transform = `scaleX(${ratio})`;
-      };
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (!ticking) {
-            ticking = true;
-            window.requestAnimationFrame(updateProgress);
-          }
-        },
-        { passive: true }
-      );
-      updateProgress();
     }
+
+    function bindTocObserver() {
+      if (tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+      }
+
+      const lang = getWikiLang();
+      const scopeSelector = lang === 'en' ? '.lang-en' : '.lang-es';
+      const contentContainer = document.querySelector(`[data-wiki-content] ${scopeSelector}`);
+      const tocLinks = Array.from(
+        document.querySelectorAll(`aside ${scopeSelector} [data-toc-link]`)
+      ) as HTMLAnchorElement[];
+
+      if (!contentContainer || tocLinks.length === 0) return;
+
+      const headingTargets = tocLinks
+        .map((link) => contentContainer.querySelector(`#${CSS.escape(link.dataset.tocLink ?? '')}`))
+        .filter((el): el is HTMLElement => el !== null);
+
+      if (headingTargets.length > 0) {
+        tocObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.find((entry) => entry.isIntersecting);
+            if (!visible) return;
+            const id = visible.target.id;
+            tocLinks.forEach((link) => {
+              const match = link.dataset.tocLink === id;
+              link.classList.toggle('text-[var(--accent)]', match);
+              link.classList.toggle('font-semibold', match);
+              link.classList.toggle('text-[var(--text-muted)]', !match);
+            });
+          },
+          { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+        );
+        headingTargets.forEach((el) => tocObserver?.observe(el));
+      }
+    }
+
+    function initWikiPage() {
+      if (wikiScrollAbort) {
+        wikiScrollAbort.abort();
+        wikiScrollAbort = null;
+      }
+
+      const sidebarBtn = document.getElementById('wiki-sidebar-toggle');
+      const sidebarEl = document.getElementById('wiki-sidebar');
+
+      if (sidebarBtn && sidebarBtn.dataset.wikiBound !== '1') {
+        sidebarBtn.dataset.wikiBound = '1';
+        sidebarBtn.addEventListener('click', () => {
+          const expanded = sidebarBtn.getAttribute('aria-expanded') === 'true';
+          sidebarBtn.setAttribute('aria-expanded', String(!expanded));
+          sidebarEl?.classList.toggle('hidden');
+        });
+      }
+
+      const codeBlocks = document.querySelectorAll('[data-wiki-content] pre');
+      codeBlocks.forEach((pre) => {
+        if ((pre as HTMLElement).dataset.copyReady === '1') return;
+        (pre as HTMLElement).dataset.copyReady = '1';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.wikiCopyBtn = '1';
+        btn.textContent = getWikiLang() === 'en' ? 'Copy' : 'Copiar';
+        btn.className =
+          'absolute right-3 top-3 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 font-sans text-xs font-medium text-[#f0f8fb] transition-colors duration-200 hover:border-[#2ee6c5]';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(code.trim());
+            btn.dataset.copied = '1';
+            btn.textContent = getWikiLang() === 'en' ? 'Copied' : 'Copiado';
+            window.setTimeout(() => {
+              delete btn.dataset.copied;
+              btn.textContent = getWikiLang() === 'en' ? 'Copy' : 'Copiar';
+            }, 1600);
+          } catch {
+            btn.textContent = 'Error';
+          }
+        });
+        pre.appendChild(btn);
+      });
+
+      refreshCopyButtonLabels();
+      bindTocObserver();
+
+      const progressBar = document.getElementById('wiki-reading-progress');
+      if (progressBar) {
+        wikiScrollAbort = new AbortController();
+        let ticking = false;
+        const updateProgress = () => {
+          ticking = false;
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 1;
+          progressBar.style.transform = `scaleX(${ratio})`;
+        };
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(updateProgress);
+            }
+          },
+          { passive: true, signal: wikiScrollAbort.signal }
+        );
+        updateProgress();
+      }
+    }
+
+    document.addEventListener('astro:page-load', initWikiPage);
+    window.addEventListener('primexis:langchange', () => {
+      refreshCopyButtonLabels();
+      bindTocObserver();
+    });
+    document.addEventListener('astro:before-swap', () => {
+      if (wikiScrollAbort) {
+        wikiScrollAbort.abort();
+        wikiScrollAbort = null;
+      }
+      if (tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+      }
+    });
+    initWikiPage();
   </script>
 </BaseLayout>

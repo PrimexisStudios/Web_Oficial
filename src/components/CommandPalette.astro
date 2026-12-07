@@ -4,30 +4,35 @@ import { PLUGINS } from '../data/plugins';
 import PhIcon from './PhIcon.astro';
 
 const wikiEntries = await getCollection('wiki');
+const enWikiEntries = await getCollection('wikiEn');
+const enMap = new Map(enWikiEntries.map((item) => [item.id, item]));
 
 const paletteItems = [
   ...PLUGINS.map((plugin) => ({
     kind: 'Plugin',
     title: plugin.name,
-    subtitle: plugin.tagline,
+    titleEn: plugin.name,
     href: `/plugins/${plugin.slug}`,
     badge: plugin.category,
+    badgeEn: plugin.categoryEn,
     image: plugin.image,
-    keywords: `${plugin.name} ${plugin.category} ${plugin.platform} ${plugin.tagline}`.toLowerCase(),
+    keywords: `${plugin.name} ${plugin.category} ${plugin.categoryEn} ${plugin.platform} ${plugin.tagline} ${plugin.taglineEn}`.toLowerCase(),
   })),
   ...wikiEntries
     .sort((a, b) => a.data.order - b.data.order)
     .map((entry) => {
       const slugPart = entry.id.replace(`${entry.data.plugin}/`, '');
       const pluginObj = PLUGINS.find((p) => p.slug === entry.data.plugin);
+      const enEntry = enMap.get(entry.id);
       return {
         kind: 'Wiki',
         title: entry.data.title,
-        subtitle: entry.data.description,
+        titleEn: enEntry?.data.title ?? entry.data.title,
         href: `/wiki/${entry.data.plugin}/${slugPart}`,
         badge: `${pluginObj?.name ?? entry.data.plugin} · ${entry.data.section}`,
-        image: pluginObj?.image ?? '/images/primexis-logo.jpg',
-        keywords: `${entry.data.title} ${entry.data.description} ${entry.data.section} ${entry.data.plugin}`.toLowerCase(),
+        badgeEn: `${pluginObj?.name ?? entry.data.plugin} · ${enEntry?.data.section ?? entry.data.section}`,
+        image: pluginObj?.image ?? '/images/primexis-ant-mark.jpg',
+        keywords: `${entry.data.title} ${entry.data.description} ${entry.data.section} ${enEntry?.data.title ?? ''} ${enEntry?.data.description ?? ''} ${enEntry?.data.section ?? ''} ${entry.data.plugin}`.toLowerCase(),
       };
     }),
 ];
@@ -38,14 +43,14 @@ const paletteItems = [
   role="dialog"
   aria-modal="true"
   aria-labelledby="command-palette-label"
-  class="fixed inset-0 z-50 hidden items-start justify-center bg-[#080d14]/80 backdrop-blur-md px-4 pt-24"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/60 backdrop-blur-md px-4 pt-24"
 >
   <div
     id="command-palette-dialog"
-    class="w-full max-w-2xl rounded-2xl border border-[#1e2c42] bg-[#0e1522] p-2 shadow-2xl opacity-0 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+    class="w-full max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-2 shadow-2xl opacity-0 scale-95 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
   >
-    <div class="rounded-lg border border-[#1e2c42] bg-[#152033] px-3 py-2 flex items-center gap-3">
-      <span class="text-[#9b9b9b] shrink-0">
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 flex items-center gap-3">
+      <span class="text-[var(--text-faint)] shrink-0">
         <PhIcon name="magnifying-glass" size={18} />
       </span>
       <label id="command-palette-label" for="command-palette-input" class="sr-only">
@@ -55,14 +60,16 @@ const paletteItems = [
         id="command-palette-input"
         type="search"
         autocomplete="off"
-        placeholder="Buscar en Primexis TradeRoutes, Aicordia, comandos o guías YAML..."
-        class="w-full bg-transparent text-sm text-white placeholder-[#71717a] focus:outline-none"
+        data-i18n-placeholder="command.placeholder"
+        placeholder="Buscar EnterpriseCore, TradeRoutes, Aicordia, comandos o YAML..."
+        class="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-faint)] focus:outline-none"
       />
       <button
         type="button"
         id="command-palette-close"
+        data-i18n-aria="command.closeAria"
         aria-label="Cerrar buscador"
-        class="rounded border border-[#2d405e] bg-[#0e1522] px-2 py-1 font-mono text-xs text-[#9b9b9b] transition-colors duration-300 hover:text-white"
+        class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-1 font-mono text-xs text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text)]"
       >
         ESC
       </button>
@@ -79,8 +86,8 @@ const paletteItems = [
             <a
               href={item.href}
               class:list={[
-                'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 hover:bg-[#152033] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
-                idx === 0 ? 'bg-[#152033]' : '',
+                'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-200 hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
+                idx === 0 ? 'bg-[var(--bg-subtle)]' : '',
               ]}
             >
               <div class="flex items-center gap-3 min-w-0">
@@ -89,19 +96,25 @@ const paletteItems = [
                   alt={item.title}
                   width="36"
                   height="36"
-                  class="h-9 w-9 shrink-0 rounded border border-[#1e2c42] object-cover"
+                  class="h-9 w-9 shrink-0 rounded-lg border border-[var(--border)] bg-[#060d16] object-cover"
                 />
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span class="truncate text-sm font-semibold text-white">{item.title}</span>
-                    <span class="rounded border border-[#1e2c42] bg-[#0e1522] px-2 py-0.5 font-mono text-xs text-[#2ee6c5]">
+                    <span class="truncate text-sm font-semibold text-[var(--text)]">
+                      <span class="lang-es">{item.title}</span>
+                      <span class="lang-en">{item.titleEn}</span>
+                    </span>
+                    <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                       {item.kind}
                     </span>
                   </div>
-                  <p class="truncate text-xs text-[#9b9b9b]">{item.badge}</p>
+                  <p class="truncate text-xs text-[var(--text-faint)]">
+                    <span class="lang-es">{item.badge}</span>
+                    <span class="lang-en">{item.badgeEn}</span>
+                  </p>
                 </div>
               </div>
-              <span class="shrink-0 text-[#71717a]">
+              <span class="shrink-0 text-[var(--text-faint)]">
                 <PhIcon name="arrow-up-right" size={16} />
               </span>
             </a>
@@ -111,47 +124,61 @@ const paletteItems = [
     </ul>
 
     <div id="command-palette-empty" class="hidden py-8 text-center">
-      <p class="text-sm font-semibold text-white">Sin resultados para esa búsqueda</p>
-      <p class="mt-1 text-xs text-[#9b9b9b]">
-        Prueba buscar TradeRoutes, Aicordia, YAML, comandos o Cloudflare D1.
+      <p data-i18n="command.emptyTitle" class="text-sm font-semibold text-[var(--text)]">
+        Sin resultados para esa búsqueda
+      </p>
+      <p data-i18n="command.emptyDesc" class="mt-1 text-xs text-[var(--text-muted)]">
+        Prueba buscar EnterpriseCore, TradeRoutes, Aicordia, YAML o Cloudflare D1.
       </p>
     </div>
 
-    <div class="mt-2 flex items-center justify-between border-t border-[#1e2c42] px-2 pt-2 text-xs text-[#9b9b9b]">
-      <span>Navega con flechas y Enter</span>
+    <div class="mt-2 flex items-center justify-between border-t border-[var(--border)] px-2 pt-2 text-xs text-[var(--text-faint)]">
+      <span data-i18n="command.navHint">Navega con flechas y Enter</span>
       <span class="font-mono">Primexis Studios</span>
     </div>
   </div>
 </div>
 
 <script>
-  const backdrop = document.getElementById('command-palette-backdrop');
-  const dialog = document.getElementById('command-palette-dialog');
-  const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
-  const closeBtn = document.getElementById('command-palette-close');
-  const items = Array.from(document.querySelectorAll('[data-palette-item]')) as HTMLElement[];
-  const emptyEl = document.getElementById('command-palette-empty');
+  declare global {
+    interface Window {
+      __primexisPaletteGlobalBound?: boolean;
+    }
+  }
 
   let selectedIndex = 0;
 
+  function getPaletteNodes() {
+    const backdrop = document.getElementById('command-palette-backdrop');
+    const dialog = document.getElementById('command-palette-dialog');
+    const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
+    const closeBtn = document.getElementById('command-palette-close');
+    const items = Array.from(document.querySelectorAll('[data-palette-item]')) as HTMLElement[];
+    const emptyEl = document.getElementById('command-palette-empty');
+    return { backdrop, dialog, input, closeBtn, items, emptyEl };
+  }
+
   function visibleItems(): HTMLElement[] {
+    const { items } = getPaletteNodes();
     return items.filter((item) => !item.classList.contains('hidden'));
   }
 
   function paintSelection() {
+    const { items } = getPaletteNodes();
     const visible = visibleItems();
     items.forEach((item) => {
       const link = item.querySelector('a');
-      link?.classList.remove('bg-[#1e2c42]', 'ring-1', 'ring-[#2d405e]');
+      link?.classList.remove('bg-[var(--bg-subtle)]', 'ring-1', 'ring-[var(--border-strong)]');
     });
     if (visible.length === 0) return;
     selectedIndex = Math.max(0, Math.min(selectedIndex, visible.length - 1));
     const activeLink = visible[selectedIndex]?.querySelector('a');
-    activeLink?.classList.add('bg-[#1e2c42]', 'ring-1', 'ring-[#2d405e]');
+    activeLink?.classList.add('bg-[var(--bg-subtle)]', 'ring-1', 'ring-[var(--border-strong)]');
     visible[selectedIndex]?.scrollIntoView({ block: 'nearest' });
   }
 
   function filterPalette() {
+    const { input, items, emptyEl } = getPaletteNodes();
     const q = (input?.value ?? '').trim().toLowerCase();
     let matches = 0;
     items.forEach((item) => {
@@ -166,6 +193,7 @@ const paletteItems = [
   }
 
   function openPalette() {
+    const { backdrop, dialog, input } = getPaletteNodes();
     if (!backdrop || !dialog) return;
     backdrop.classList.remove('hidden');
     backdrop.classList.add('flex');
@@ -179,6 +207,7 @@ const paletteItems = [
   }
 
   function closePalette() {
+    const { backdrop, dialog } = getPaletteNodes();
     if (!backdrop || !dialog) return;
     dialog.classList.add('opacity-0', 'scale-95');
     dialog.classList.remove('opacity-100', 'scale-100');
@@ -189,45 +218,63 @@ const paletteItems = [
     }, 200);
   }
 
-  window.addEventListener('open-command-palette', openPalette);
+  function initPaletteBindings() {
+    const { backdrop, input, closeBtn } = getPaletteNodes();
+    if (!backdrop || backdrop.dataset.paletteBound === '1') return;
+    backdrop.dataset.paletteBound = '1';
 
-  window.addEventListener('keydown', (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      if (backdrop?.classList.contains('hidden')) {
-        openPalette();
-      } else {
+    input?.addEventListener('input', filterPalette);
+    closeBtn?.addEventListener('click', closePalette);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) {
         closePalette();
       }
-      return;
-    }
+    });
+  }
 
-    if (!backdrop || backdrop.classList.contains('hidden')) return;
+  if (!window.__primexisPaletteGlobalBound) {
+    window.__primexisPaletteGlobalBound = true;
 
-    if (event.key === 'Escape') {
-      closePalette();
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      selectedIndex++;
-      paintSelection();
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      selectedIndex--;
-      paintSelection();
-    } else if (event.key === 'Enter') {
-      const visible = visibleItems();
-      const targetHref = visible[selectedIndex]?.dataset.href;
-      if (targetHref) {
-        window.location.href = targetHref;
+    window.addEventListener('open-command-palette', openPalette);
+    window.addEventListener('primexis:open-search', openPalette);
+
+    window.addEventListener('keydown', (event) => {
+      const { backdrop } = getPaletteNodes();
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (backdrop?.classList.contains('hidden')) {
+          openPalette();
+        } else {
+          closePalette();
+        }
+        return;
       }
-    }
-  });
 
-  input?.addEventListener('input', filterPalette);
-  closeBtn?.addEventListener('click', closePalette);
-  backdrop?.addEventListener('click', (event) => {
-    if (event.target === backdrop) {
-      closePalette();
-    }
-  });
+      if (!backdrop || backdrop.classList.contains('hidden')) return;
+
+      if (event.key === 'Escape') {
+        closePalette();
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        selectedIndex++;
+        paintSelection();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        selectedIndex--;
+        paintSelection();
+      } else if (event.key === 'Enter') {
+        const visible = visibleItems();
+        const activeLink = visible[selectedIndex]?.querySelector('a') as HTMLAnchorElement | null;
+        if (activeLink) {
+          event.preventDefault();
+          closePalette();
+          activeLink.click();
+        }
+      }
+    });
+
+    document.addEventListener('astro:page-load', initPaletteBindings);
+  }
+
+  initPaletteBindings();
 </script>

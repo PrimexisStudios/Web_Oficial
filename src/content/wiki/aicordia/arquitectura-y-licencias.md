@@ -1,34 +1,65 @@
 ---
-title: Arquitectura MCP y control de licencias D1
-description: Flujo entre el agente de IA, Cloudflare Workers, Durable Objects, esquema D1 y API administrativa.
-plugin: aicordia
-section: Ingeniería
-order: 4
-updatedAt: 2026-12-01
+title: "Arquitectura Relay, D1 y desarrollo"
+description: "Documentación técnica del monorepo Aicordia: plugin Java, Cloudflare Workers + Durable Objects, esquema D1 y scripts de build."
+plugin: "aicordia"
+section: "Desarrolladores"
+order: 5
+updatedAt: "2026-12-06"
 ---
 
-La arquitectura de **Aicordia** separa la sesión persistente del servidor Minecraft en la red edge de Cloudflare y el control de licencias sobre **Cloudflare D1**.
+El repositorio de **Aicordia** es un monorepo con dos módulos desacoplados: el plugin Java (`plugin/`) y el Cloud Relay Serverless (`relay/`).
 
-## Flujo de comunicación
+## Estructura del monorepo
 
-1. El agente de IA envía peticiones **Streamable HTTP (`POST /s/:serverId/mcp`)** con cabecera `Authorization: Bearer <token>`.
-2. El **Cloudflare Worker** verifica la firma de sesión en tiempo constante (`timingSafeEqual`) y consulta en **Cloudflare D1** que la licencia sea válida y no exceda `max_servers`.
-3. El enrutador delega la petición al **Durable Object (`ServerSessionDO`)** correspondiente al `serverId`, el cual reenvía el comando JSON RPC a través del túnel WebSocket abierto por `Aicordia.jar`.
-4. El plugin valida `PathGuard`, verifica `security-mode`, solicita confirmación por `ApprovalManager` si aplica, realiza backup con `BackupManager` y devuelve la respuesta al agente junto con el evento hacia `DiscordAuditLogger`.
+```text
+Aicordia/
+├── plugin/                      # Plugin Java 21 + Gradle
+│   └── src/main/java/com/aicordia/plugin/
+│       ├── AicordiaPlugin.java
+│       ├── audit/DiscordAuditLogger.java
+│       ├── command/AicordiaCommand.java
+│       ├── config/PluginConfig.java
+│       ├── security/{ApprovalManager,BackupManager,PathGuard}.java
+│       ├── tools/{ToolRegistry,FileTools,ServerTools,CommandTools,PluginInstallTools}.java
+│       └── transport/RelayClient.java
+└── relay/                       # Cloudflare Workers + Durable Objects + D1
+    ├── migrations/0001_licenses.sql
+    ├── scripts/license-cli.mjs
+    ├── src/{index,admin,auth,licenses,protocol,session-do}.ts
+    └── wrangler.toml
+```
 
-## Esquema de base de datos en Cloudflare D1
+## Endpoints del Cloud Relay (`relay/src/index.ts`)
 
-Definido en `relay/migrations/0001_licenses.sql`:
+| Ruta | Método | Función |
+| :--- | :--- | :--- |
+| `/health` | `GET` | Healthcheck JSON (`status`, `service`, `version`). |
+| `/ws/:serverId` | `WebSocket` | Conexión persistente desde el plugin (`Authorization: Bearer` + `X-Aicordia-License`, salvo `ALLOW_DEV_OPEN_REGISTRATION === "true"`). |
+| `/s/:serverId/mcp` | `POST / GET / DELETE` | Endpoint MCP Streamable HTTP (`2025-03-26`) conectado al Durable Object `ServerSessionDO` (`TOOL_TIMEOUT_MS = 95_000`). |
+| `/s/:serverId/status` | `GET` | Estado actual del WebSocket dentro de `ServerSessionDO`. |
+| `/admin/licenses*` | `GET / POST / PATCH` | API administrativa protegida mediante `ADMIN_API_KEY`. |
 
-- **`licenses`**: almacena `license_key`, `plan` (`single` o `network`), `owner_label`, `max_servers`, `max_resets_per_month`, `resets_this_month`, `reset_month`, `status` (`active`, `suspended`, `revoked`) y `expires_at`.
-- **`server_bindings`**: vincula `server_id` hacia `license_key`, `auth_token`, `last_ip`, `server_name` y `mc_version`.
-- **`audit_events`**: registra activaciones, rechazos por límite de servidores y revocaciones administrativas.
+## Esquema D1 (`relay/migrations/0001_licenses.sql`)
 
-## Reglas activas en producción
+| Tabla | Campos clave |
+| :--- | :--- |
+| `licenses` | `license_key` (PK), `plan` (`single` / `network`), `owner_label`, `max_servers`, `max_resets_per_month`, `resets_this_month`, `status`, `expires_at`. |
+| `server_bindings` | `server_id` (PK), `license_key` (FK `ON DELETE CASCADE`), `auth_token`, `last_ip`, `server_name`, `mc_version`. |
+| `audit_events` | `id` (AUTOINCREMENT), `license_key`, `server_id`, `event_type`, `detail`, `ip`, `created_at`. |
 
-Con `ALLOW_DEV_OPEN_REGISTRATION = "false"` en `wrangler.toml`:
+## Compilación y despliegue
 
-1. Conexiones WebSocket sin cabecera `X-Aicordia-License` reciben respuesta `401`.
-2. Licencias inexistentes, vencidas, suspendidas o revocadas reciben `403`.
-3. Intentar vincular un `server_id` adicional superando `max_servers` devuelve `403 License server limit reached`.
-4. Al suspender o revocar una licencia vía `POST /admin/licenses/:key/status`, el Relay instruye `/disconnect` al Durable Object para cerrar la sesión WebSocket activa con código `4003` al instante.
+```bash
+# 1. Compilar el plugin Java
+cd plugin
+gradle clean jar
+# Genera: plugin/build/libs/Aicordia-1.0.0.jar
+
+# 2. Verificar, testear y desplegar el Cloud Relay
+cd ../relay
+npm install
+npm run typecheck
+npm test
+npm run dev      # wrangler dev (ws://localhost:8787)
+npm run deploy   # wrangler deploy hacia Cloudflare Workers
+```

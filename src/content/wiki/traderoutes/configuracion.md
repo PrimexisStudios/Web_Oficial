@@ -1,59 +1,58 @@
 ---
-title: Configuración YAML
-description: Inventario de los 16 archivos YAML de Primexis TradeRoutes, ajuste de eventos automáticos, Discord Webhook y recarga en caliente.
-plugin: traderoutes
-section: Referencia
+title: "Configuración YAML y Discord"
+description: "Configuración de events.yml con encargos rotativos por ciudad y alertas en Discord mediante discord.yml."
+plugin: "traderoutes"
+section: "Usuarios y Admins"
 order: 5
-updatedAt: 2026-12-01
+updatedAt: "2026-12-06"
 ---
 
-Todos los parámetros del plugin residen en `plugins/PrimexisTradeRoutes/` y admiten recarga en caliente con `/tr admin reload`, excepto el cambio de motor entre SQLite y MySQL que requiere reinicio completo.
+Todos los archivos de configuración se generan en `/plugins/PrimexisTradeRoutes/` y pueden recargarse sin reiniciar usando `/tr reload`.
 
-## Inventario de archivos
-
-| Archivo | Función principal |
-| --- | --- |
-| `config.yml` | Idioma (`es_ES` o `en_US`), debug, título principal GUI, radio de ciudades, secreto HMAC y reglas anti teletransporte. |
-| `messages.yml` | Archivo raíz de mensajes base y prefijo. |
-| `languages/es_ES.yml` | Todos los textos, menús, errores y notificaciones en español. |
-| `languages/en_US.yml` | Traducción completa al inglés. |
-| `cities.yml` | Coordenadas de ciudades, mundo, mercado negro opcional, oferta y multiplicadores de demanda. |
-| `routes.yml` | Multiplicadores por riesgo (`SAFE`, `DISPUTED`, `HOSTILE`), partículas de guía y peligros en ruta. |
-| `cargo.yml` | Catálogo de mercancías, material, rareza, peso, precio base y demanda por destino. |
-| `transports.yml` | Capacidades base, costes y tiers máximos de `upgrades.speed`, `upgrades.capacity` y `upgrades.armor`. |
-| `professions.yml` | Umbrales de XP, títulos de los 5 rangos y bonificaciones por nivel. |
-| `economy.yml` | Proveedor (`VAULT` o `INTERNAL`), `RewardCalculator` y ciclo de volatilidad de la bolsa comercial. |
-| `database.yml` | Selección `sqlite` o `mysql`, ruta de archivo local y pool HikariCP. |
-| `contracts.yml` | Parámetros de depósito en garantía, rangos de escolta y compensación ante robos. |
-| `events.yml` | Modo `event-only-mode`, duración, podio Top 3, `scheduler` automático y `discord-webhook`. |
-| `companies.yml` | Coste de fundación, cupos, niveles, impuestos internos y dividendos. |
-| `permissions.yml` | Referencia documental de nodos de permisos. |
-| `integrations.yml` | Activación individual de Vault, PlaceholderAPI, WorldGuard, Citizens y hologramas `TextDisplay`. |
-
-## Ejemplo para eventos automáticos y Discord (`events.yml`)
+## Eventos y encargos rotativos (`events.yml`)
 
 ```yaml
 event-mode:
-  event-only-mode: false
+  event-only-mode: true
+  cancel-unfinished-on-end: true
   default-name: "La Gran Caravana"
   default-duration-minutes: 30
   default-reward-multiplier: 1.50
+  orders-per-city: 3 # 5 ciudades x 3 = 15 encargos activos aleatorios por evento
   podium-prizes:
     first: 1000.0
     second: 500.0
     third: 250.0
 
 scheduler:
-  enabled: true
+  enabled: false
   interval-minutes: 180
   min-players: 4
   rotate-themes: true
-
-discord-webhook:
-  enabled: true
-  url: "https://discord.com/api/webhooks/tu_id/tu_token"
 ```
 
-## Mejoras de transporte (`transports.yml`)
+## Notificaciones automáticas en Discord (`discord.yml`)
 
-Cada categoría (`speed`, `capacity`, `armor`) define un `max-tier` y un `cost-per-tier` base. El coste de cada nivel escala mediante `calculateUpgradeCost(currentTier, costPerTier)` multiplicando el tier siguiente por el coste base configurado.
+Conecta tu canal pegando la URL del Webhook en `discord.yml`. Permite anunciar eventos, podios Top 3, entregas valiosas, robos PvP y snapshots de la Bolsa Comercial:
+
+| Evento en `discord.yml` | Alerta enviada |
+| :--- | :--- |
+| `event-started` | Anuncio de inicio del evento con duración y bonus activo. |
+| `event-ended` | Cierre del evento con Podio Top 3 y recompensas. |
+| `trade-delivered` | Entregas destacadas filtrables por `min-delivery-reward`. |
+| `cargo-stolen` | Alertas de robos de caravanas en rutas peligrosas. |
+| `blackmarket-sale` | Venta de cargamentos robados en el Mercado Negro. |
+| `top-traders-spotlight` | Spotlight periódico del Top 5 comerciantes. |
+| `market-snapshot` | Snapshot manual de la Bolsa Comercial con `/tr admin discord market`. |
+
+```yaml
+enabled: true
+webhook-url: "https://discord.com/api/webhooks/ID/TOKEN"
+bot-name: "Primexis TradeRoutes"
+footer-text: "Primexis TradeRoutes • Red Comercial"
+
+schedules:
+  check-interval-seconds: 900
+  top-traders-interval-hours: 24
+  min-delivery-reward: 0.0
+```

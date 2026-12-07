@@ -10,16 +10,22 @@ import PhIcon from '../components/PhIcon.astro';
   <section class="mx-auto max-w-3xl px-6 py-16">
     <a
       href="/"
-      class="inline-flex items-center gap-2 text-sm font-semibold text-[#a1a1aa] transition-colors duration-300 hover:text-white"
+      class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text)]"
     >
       <PhIcon name="arrow-left" size={16} />
-      <span>Volver al inicio</span>
+      <span data-i18n="wiki.backHome">Volver al inicio</span>
     </a>
 
-    <h1 class="mt-6 text-4xl font-semibold tracking-tight text-white">Términos de licencia</h1>
-    <p class="mt-3 font-mono text-xs text-[#9b9b9b]">Actualizado 2026-12-01</p>
+    <h1 class="mt-6 font-display text-4xl font-medium tracking-tight text-[var(--text)]">
+      <span class="lang-es">Términos de licencia</span>
+      <span class="lang-en">License terms</span>
+    </h1>
+    <p class="mt-3 font-mono text-xs text-[var(--text-faint)]">
+      <span class="lang-es">Actualizado 2026-12-06</span>
+      <span class="lang-en">Updated 2026-12-06</span>
+    </p>
 
-    <div class="wiki-prose mt-8">
+    <div class="wiki-prose mt-8 lang-es">
       <h2>Alcance de uso</h2>
       <p>
         El software distribuido bajo licencia comercial de Primexis Studios está autorizado para operar únicamente dentro de las instancias vinculadas por su titular según los límites del plan contratado.
@@ -33,6 +39,23 @@ import PhIcon from '../components/PhIcon.astro';
       <h2>Soporte y compatibilidad</h2>
       <p>
         Cada plugin especifica su versión objetivo de servidor y Java en la wiki oficial. Las modificaciones no oficiales al código compilado anulan el soporte técnico directo.
+      </p>
+    </div>
+
+    <div class="wiki-prose mt-8 lang-en">
+      <h2>Scope of Use</h2>
+      <p>
+        Software distributed under a commercial Primexis Studios license is authorized to operate strictly on instances bound by the license holder within the limits of their active plan.
+      </p>
+
+      <h2>Redistribution Restrictions</h2>
+      <p>
+        Reselling, publishing compiled binaries publicly, or sharing private license keys and session access tokens with unauthorized third parties is prohibited.
+      </p>
+
+      <h2>Support & Compatibility</h2>
+      <p>
+        Each plugin lists supported Minecraft server software and Java versions inside its official wiki. Unofficial binary modifications void direct technical support.
       </p>
     </div>
   </section>

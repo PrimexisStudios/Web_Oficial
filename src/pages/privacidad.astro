@@ -5,21 +5,27 @@ import PhIcon from '../components/PhIcon.astro';
 
 <BaseLayout
   title="Política de Privacidad · Primexis Studios"
-  description="Información sobre tratamiento de datos de contacto, licencias y telemetría mínima en productos de Primexis Studios."
+  description="Información sobre tratamiento de datos de contacto, licencias y almacenamiento local en productos de Primexis Studios."
 >
   <section class="mx-auto max-w-3xl px-6 py-16">
     <a
       href="/"
-      class="inline-flex items-center gap-2 text-sm font-semibold text-[#a1a1aa] transition-colors duration-300 hover:text-white"
+      class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text)]"
     >
       <PhIcon name="arrow-left" size={16} />
-      <span>Volver al inicio</span>
+      <span data-i18n="wiki.backHome">Volver al inicio</span>
     </a>
 
-    <h1 class="mt-6 text-4xl font-semibold tracking-tight text-white">Política de privacidad</h1>
-    <p class="mt-3 font-mono text-xs text-[#9b9b9b]">Actualizado 2026-12-01</p>
+    <h1 class="mt-6 font-display text-4xl font-medium tracking-tight text-[var(--text)]">
+      <span class="lang-es">Política de privacidad</span>
+      <span class="lang-en">Privacy policy</span>
+    </h1>
+    <p class="mt-3 font-mono text-xs text-[var(--text-faint)]">
+      <span class="lang-es">Actualizado 2026-12-06</span>
+      <span class="lang-en">Updated 2026-12-06</span>
+    </p>
 
-    <div class="wiki-prose mt-8">
+    <div class="wiki-prose mt-8 lang-es">
       <h2>Datos de contacto y soporte</h2>
       <p>
         Cuando solicitas información o soporte técnico para productos de Primexis Studios, únicamente recopilamos los datos que proporcionas voluntariamente como nombre de servidor, correo de contacto y detalles técnicos de entorno.
@@ -32,7 +38,24 @@ import PhIcon from '../components/PhIcon.astro';
 
       <h2>Plugins locales en tu servidor</h2>
       <p>
-        Primexis TradeRoutes guarda datos de economía, transportes y envíos exclusivamente dentro de tu propia base de datos SQLite o MySQL configurada en el servidor.
+        EnterpriseCore y Primexis TradeRoutes almacenan datos de economía, empresas, transportes y envíos exclusivamente dentro de tu propia base de datos SQLite o MySQL configurada en el servidor.
+      </p>
+    </div>
+
+    <div class="wiki-prose mt-8 lang-en">
+      <h2>Contact & Support Data</h2>
+      <p>
+        When you request information or technical support for Primexis Studios products, we only collect details you provide voluntarily such as server name, contact email, and runtime environment notes.
+      </p>
+
+      <h2>Aicordia License Records</h2>
+      <p>
+        The Aicordia Cloud Relay validates license keys in Cloudflare D1 by storing technical identifiers strictly needed to prevent instance duplication, such as server identifier, latest connection IP, and activation or revocation audit events.
+      </p>
+
+      <h2>Local Server Plugins</h2>
+      <p>
+        EnterpriseCore and Primexis TradeRoutes store economy balances, companies, transports, and shipment ledgers exclusively inside the SQLite or MySQL database hosted on your own server.
       </p>
     </div>
   </section>

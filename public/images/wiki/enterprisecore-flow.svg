@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <rect width="1200" height="360" rx="18" fill="#0B0F14"/>
+  <rect x="1.5" y="1.5" width="1197" height="357" rx="17" fill="none" stroke="#1E293B" stroke-width="2"/>
+
+  <text x="48" y="46" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="2.5" fill="#2DEDB3">FLUJO ECONÓMICO Y PROGRESIÓN</text>
+  <text x="48" y="74" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#F8FAFC">De trabajador inicial a Negocio Definitivo (#1)</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(48, 108)">
+    <rect width="250" height="210" rx="14" fill="#111827" stroke="#2DEDB3" stroke-width="1.5"/>
+    <rect x="18" y="18" width="44" height="24" rx="12" fill="#132A24"/>
+    <text x="40" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#2DEDB3">01</text>
+    <text x="18" y="68" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Empresa del Servidor</text>
+    <text x="18" y="94" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">Central Corporation abierta</text>
+    <text x="18" y="114" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">en las 5 categorías:</text>
+    <text x="18" y="142" font-family="ui-monospace, monospace" font-size="12" fill="#2DEDB3">Mining · Lumber · Farming</text>
+    <text x="18" y="160" font-family="ui-monospace, monospace" font-size="12" fill="#2DEDB3">Fishing · Hunting</text>
+    <rect x="18" y="176" width="214" height="22" rx="6" fill="#0B0F14"/>
+    <text x="125" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#FAE3AA">40% pago base para ahorrar</text>
+  </g>
+
+  <path d="M306 213 L334 213" stroke="#2DEDB3" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="334,207 346,213 334,219" fill="#2DEDB3"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(348, 108)">
+    <rect width="250" height="210" rx="14" fill="#111827" stroke="#3AC9F2" stroke-width="1.5"/>
+    <rect x="18" y="18" width="44" height="24" rx="12" fill="#0F293A"/>
+    <text x="40" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#3AC9F2">02</text>
+    <text x="18" y="68" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Asistente 3 Pasos</text>
+    <text x="18" y="94" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">1. Valida fondos ($50,000)</text>
+    <text x="18" y="114" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">2. Pide nombre por chat</text>
+    <text x="18" y="134" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">3. Elige 1 categoría GUI</text>
+    <text x="18" y="154" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">4. Ajusta % trabajador</text>
+    <rect x="18" y="176" width="214" height="22" rx="6" fill="#0B0F14"/>
+    <text x="125" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#3AC9F2">Anuncio automático en Discord</text>
+  </g>
+
+  <path d="M606 213 L634 213" stroke="#3AC9F2" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="634,207 646,213 634,219" fill="#3AC9F2"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(648, 108)">
+    <rect width="250" height="210" rx="14" fill="#111827" stroke="#FAE3AA" stroke-width="1.5"/>
+    <rect x="18" y="18" width="44" height="24" rx="12" fill="#2B2412"/>
+    <text x="40" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#FAE3AA">03</text>
+    <text x="18" y="68" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Reparto Porcentual</text>
+    <text x="18" y="94" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">Ejemplo contrato $100,000:</text>
+    <text x="18" y="122" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#22F272">• Empleado: 30% → $30,000</text>
+    <text x="18" y="144" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#3AC9F2">• Tesorería: 70% → $70,000</text>
+    <text x="18" y="166" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#FAE3AA">• Si trabaja dueño: 100%</text>
+    <rect x="18" y="176" width="214" height="22" rx="6" fill="#0B0F14"/>
+    <text x="125" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#22F272">Anti-Exploit SilkTouch / Spawner</text>
+  </g>
+
+  <path d="M906 213 L934 213" stroke="#FAE3AA" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="934,207 946,213 934,219" fill="#FAE3AA"/>
+
+  <!-- Step 4 -->
+  <g transform="translate(948, 108)">
+    <rect width="204" height="210" rx="14" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+    <rect x="18" y="18" width="44" height="24" rx="12" fill="#2C1D0D"/>
+    <text x="40" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#F59E0B">04</text>
+    <text x="18" y="68" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">Impuestos y #1</text>
+    <text x="18" y="94" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">• 5% semanal de ganancias</text>
+    <text x="18" y="114" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">• Impago suspende trabajos</text>
+    <text x="18" y="134" font-family="system-ui, sans-serif" font-size="13" fill="#94A3B8">• Reporte mensual 30d</text>
+    <text x="18" y="154" font-family="system-ui, sans-serif" font-size="13" fill="#FFD700">• Alerta #1 Negocio Def.</text>
+    <rect x="18" y="176" width="168" height="22" rx="6" fill="#0B0F14"/>
+    <text x="102" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F59E0B">Ranking + Valoración</text>
+  </g>
+</svg>

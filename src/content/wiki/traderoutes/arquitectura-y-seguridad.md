@@ -1,47 +1,55 @@
 ---
-title: Arquitectura, seguridad y pruebas
-description: Diseño por servicios desacoplados, firmas HMAC en PersistentDataContainer, transición atómica de entrega y suite JUnit 5.
-plugin: traderoutes
-section: Ingeniería
+title: "API Java, SQL y desarrollo"
+description: "Documentación técnica para desarrolladores: TradeRoutesAPI, CompanyExpansionHook, migraciones SQL V1-V3 y Gradle build."
+plugin: "traderoutes"
+section: "Desarrolladores"
 order: 6
-updatedAt: 2026-12-01
+updatedAt: "2026-12-06"
 ---
 
-**Primexis TradeRoutes** separa el dominio comercial de la capa Bukkit y del almacenamiento JDBC para mantener consistencia financiera incluso bajo concurrencia o reinicios inesperados.
+**Primexis TradeRoutes** expone una API Java pública para integraciones externas y persiste todo el estado económico en **HikariCP 6.2.1** sobre SQLite (WAL) o MySQL.
 
-## Estructura modular (`com.primexis.traderoutes`)
+## API Pública (`com.primexis.traderoutes.api`)
 
-- `PrimexisTradeRoutes` y `core.ServiceRegistry`: ciclo de vida ordenado e inyección tipada de servicios.
-- `database` y `database.repository`: pool **HikariCP** sobre **SQLite WAL** (o **MySQL**) con migraciones V1, V2 y V3.
-- `cargo`, `city`, `route` y `transport`: gestión geográfica, validación de mundos compatibles, inventario físico y telemetría de entidades sin usar NMS.
-- `economy` y `security`: integración Vault o interna idempotente, firmas **HMAC SHA256**, locks por `shipment_uuid` y registro de auditoría en `tr_audit_log`.
-- `npc`, `gui`, `listener` y `integration`: menús con títulos recortados seguros (`GuiMenu.clampTitle`), hologramas nativos `TextDisplay` (`NpcHologramService`), hooks de PlaceholderAPI, WorldGuard y notificaciones hacia Discord.
+```java
+public interface TradeRoutesAPI {
+    Collection<City> getCities();
+    Optional<City> getCity(String id);
+    Collection<TradeRoute> getRoutes();
+    Optional<TradeRoute> getRoute(String id);
+    Collection<CargoDefinition> getCargoCatalog();
+    Optional<CargoDefinition> getCargo(String id);
+    PlayerProfile getPlayerProfile(UUID playerUuid, String playerName);
 
-## Mecanismos anti duplicación
-
-1. **Firma criptográfica por caja (`CargoItemFactory` + `SecurityManager`):** cada ítem comercial guarda `shipment_uuid`, `cargo_id`, `owner_uuid`, `origin_city`, `destination_city`, `quantity`, indicador `stolen` y firma HMAC dentro de `PersistentDataContainer`. Cualquier ítem editado o clonado sin el secreto del servidor falla `verifyCargoPayload(...)`.
-2. **Transición atómica de entrega (`ShipmentRepository.claimDelivery`):** antes de acreditar dinero, `CargoManager` adquiere el lock en memoria de `shipment_uuid` y ejecuta una actualización condicional SQL:
-
-```sql
-UPDATE tr_shipments
-SET state = 'DELIVERED', completed_at = ?
-WHERE shipment_uuid = ?
-  AND state IN ('PURCHASED', 'IN_TRANSIT')
-  AND stolen = 0
+    void registerCompanyExpansion(CompanyExpansionHook hook);
+    void unregisterCompanyExpansion(CompanyExpansionHook hook);
+    Optional<CompanyExpansionHook> getCompanyExpansion();
+    boolean isCompanyExpansionInstalled();
+}
 ```
 
-Solo el primer intento recibe `1` fila actualizada, bloqueando entregas simultáneas o duplicadas.
+### Expansión externa de empresas (`CompanyExpansionHook`)
 
-3. **Libro mayor idempotente (`EconomyService`):** cada pago o cobro registra una `idempotency_key` única en `tr_transactions` antes de ejecutarse sobre Vault o SQLite.
-4. **Restricciones de transporte (`TradeSecurityListener`):** impide guardar cajas comerciales en cofres normales, cofres de ender, shulkers, tolvas o marcos, y bloquea teletransportes mientras el jugador transporta carga activa.
+```java
+public interface CompanyExpansionHook {
+    String getPluginName();
+    void openCompanyMenu(Player player);
+}
+```
 
-## Suite de pruebas automatizadas
+## Esquema de base de datos (Migraciones V1 → V3)
 
-Las reglas matemáticas, criptográficas, de persistencia y de concurrencia se verifican con **JUnit 5** (`23` pruebas en `13` clases de prueba):
+Las migraciones transaccionales se registran en `tr_schema_migrations`:
 
-- `DistanceCalculatorTest` (2), `RewardCalculatorTest` (2), `RouteDifficultyAndEventTest` (3)
-- `RouteGuideMathTest` (2), `MarketExchangeTest` (2), `TransportCapacityTest` (2)
-- `SecurityAndSignatureTest` (1), `ProfessionProgressionTest` (1)
-- `DatabaseAndPersistenceIntegrationTest` (1), `ConcurrentDeliveryAndEconomyIntegrationTest` (1)
-- `Phase2EscortRobberyBlackMarketIntegrationTest` (1), `Phase3CompanyIntegrationTest` (1)
-- `Phase4PolishAndTitlesTest` (4)
+| Migración | Tablas creadas | Propósito |
+| :---: | :--- | :--- |
+| **V1** | `tr_players`, `tr_cities`, `tr_routes`, `tr_shipments`, `tr_transports`, `tr_transactions`, `tr_audit_log` | Perfiles, ciudades, rutas, envíos con idempotencia, transportes y auditoría. |
+| **V2** | `tr_contracts`, `tr_contract_hunters`, `tr_robbery_log` | Contratos de escolta en escrow y registro anti abuso IP en robos PvP. |
+| **V3** | `tr_companies`, `tr_company_members` | Módulo nativo de empresas cuando no hay expansión externa. |
+
+## Compilación con Gradle (JDK 21)
+
+```bash
+gradle clean test jar --warning-mode all
+# Artefacto generado: build/libs/PrimexisTradeRoutes-1.0.0.jar
+```

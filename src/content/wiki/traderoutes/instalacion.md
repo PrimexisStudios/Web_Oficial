@@ -1,53 +1,31 @@
 ---
-title: Instalación y primer despliegue
-description: Requisitos, instalación del archivo JAR en Paper, librerías automáticas y configuración inicial de ciudades y NPCs.
-plugin: traderoutes
-section: Primeros pasos
+title: "Instalación y primer despliegue"
+description: "Requisitos, instalación del archivo JAR, librerías automáticas y configuración inicial de ciudades, rutas y NPCs."
+plugin: "traderoutes"
+section: "Usuarios y Admins"
 order: 2
-updatedAt: 2026-12-01
+updatedAt: "2026-12-06"
 ---
 
-Desplegar **Primexis TradeRoutes** toma menos de cinco minutos. Paper descarga las dependencias de base de datos declaradas en `plugin.yml` de forma automática en el primer arranque.
+Desplegar **Primexis TradeRoutes** toma apenas unos minutos y no requiere dependencias obligatorias previas.
 
-## Requisitos previos
+## Requisitos del servidor
 
-- Servidor **Paper 1.21.4+** o fork compatible con Paper API `1.21`.
-- **Java 21** o superior.
-- Acceso al directorio `plugins/` y consola del servidor.
-- **Opcional recomendado:** Vault con un proveedor económico (como EssentialsX o ExcellentEconomy), PlaceholderAPI, WorldGuard y Citizens.
+- **Plataforma:** Minecraft `1.21+` (`Paper`, `Spigot` o `Purpur`) con **Java 21+**.
+- **Librerías:** `HikariCP 6.2.1` y `SQLite JDBC 3.49.1.0` resueltas automáticamente por `plugin.yml`.
+- **Opcionales:** `Vault` (si deseas economía compartida), `WorldGuard` (protección PvP en zonas seguras), `PlaceholderAPI`, `Citizens`, `DecentHolograms` y `EnterpriseCore`.
 
-## Instalación paso a paso
+## Primeros pasos tras instalar
 
-1. Coloca `PrimexisTradeRoutes-1.0.0.jar` dentro de la carpeta `plugins/`.
-2. Reinicia el servidor para generar los 16 archivos YAML de configuración y la base de datos SQLite.
-3. Verifica en consola que Paper cargue `HikariCP 6.2.1` y `sqlite-jdbc 3.49.1.0`, y que el plugin registre tu economía Vault o el respaldo `InternalEconomyProvider`.
-
-```text
-[PrimexisTradeRoutes] Loaded 2 commercial cities.
-[PrimexisTradeRoutes] Hooked into Vault economy provider
-[PrimexisTradeRoutes] Hooked into WorldGuard safe-zone PvP flag protection.
-```
-
-## Configuración inicial en el juego
-
-Después del primer arranque puedes usar las ciudades de ejemplo precargadas o definir las tuyas desde el juego ubicándote en cada plaza comercial:
-
-```text
-/tr admin city create central Ciudad Central
-/tr admin city create puerto Puerto Imperial
-/tr admin route create ruta_central_puerto central puerto DISPUTED
-/tr admin npc create trader central
-/tr admin npc create blackmarket puerto
-```
-
-> **Advertencia de seguridad:** el primer arranque genera una clave única en `security.hmac-secret` dentro de `config.yml`. Respalda ese archivo antes de sobrescribir configuraciones en producción; si cambias el secreto mientras existen cajas activas en inventarios, las cajas anteriores fallarán la firma criptográfica.
-
-## Compilación desde código fuente
-
-Si compilas desde el repositorio en Java 21 con Gradle:
-
-```bash
-gradle clean test build --no-daemon
-```
-
-El artefacto listo para producción se genera en `build/libs/PrimexisTradeRoutes-1.0.0.jar`.
+1. Copia `PrimexisTradeRoutes-1.0.0.jar` en `/plugins/` y reinicia el servidor.
+2. Crea tus primeras ciudades comerciales y puntos de llegada:
+   ```text
+   /tr city create puerto_real Puerto Real
+   /tr city setspawn puerto_real
+   /tr city setblackmarket puerto_real false
+   ```
+3. Conecta ciudades definiendo una ruta y su nivel de riesgo (`SAFE`, `DISPUTED` o `HOSTILE`):
+   ```text
+   /tr route create ruta_norte puerto_real vallehierro DISPUTED
+   ```
+4. Coloca NPCs mercaderes o contrabandistas en tus ciudades con `/tr npc create`.

@@ -5,28 +5,47 @@ import { getPluginBySlug, type PluginDefinition } from '../../../data/plugins';
 
 export async function getStaticPaths() {
   const entries = await getCollection('wiki');
+  const enEntries = await getCollection('wikiEn');
+  const enMap = new Map(enEntries.map((item) => [item.id, item]));
+
   return entries.map((entry) => {
     const slugPart = entry.id.replace(`${entry.data.plugin}/`, '');
     const plugin = getPluginBySlug(entry.data.plugin)!;
     const pluginEntries = entries.filter((item) => item.data.plugin === entry.data.plugin);
+    const enPluginEntries = enEntries.filter((item) => item.data.plugin === entry.data.plugin);
+    const enEntry = enMap.get(entry.id) ?? null;
 
     return {
       params: { plugin: entry.data.plugin, slug: slugPart },
-      props: { entry, plugin, pluginEntries },
+      props: { entry, enEntry, plugin, pluginEntries, enPluginEntries },
     };
   });
 }
 
 interface Props {
   entry: CollectionEntry<'wiki'>;
+  enEntry: CollectionEntry<'wikiEn'> | null;
   plugin: PluginDefinition;
   pluginEntries: CollectionEntry<'wiki'>[];
+  enPluginEntries: CollectionEntry<'wikiEn'>[];
 }
 
-const { entry, plugin, pluginEntries } = Astro.props;
+const { entry, enEntry, plugin, pluginEntries, enPluginEntries } = Astro.props;
 const { Content, headings } = await render(entry);
+const renderedEn = enEntry ? await render(enEntry) : null;
+const EnContent = renderedEn?.Content ?? null;
+const enHeadings = renderedEn?.headings ?? [];
 ---
 
-<WikiLayout entry={entry} plugin={plugin} pluginEntries={pluginEntries} headings={headings}>
+<WikiLayout
+  entry={entry}
+  enEntry={enEntry}
+  plugin={plugin}
+  pluginEntries={pluginEntries}
+  enPluginEntries={enPluginEntries}
+  headings={headings}
+  enHeadings={enHeadings}
+>
   <Content />
+  {EnContent && <EnContent slot="en" />}
 </WikiLayout>

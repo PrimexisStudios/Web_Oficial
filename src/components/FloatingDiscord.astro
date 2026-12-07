@@ -1,23 +1,28 @@
 <a
+  id="floating-discord-btn"
+  transition:persist="floating-discord"
   href="https://discord.gg/VPCrtP7nzX"
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Unirse al Discord oficial de Primexis Studios"
+  data-i18n-aria="discord.aria"
+  aria-label="Unirse al servidor de Discord de soporte de Primexis Studios"
   class="group fixed bottom-6 right-6 z-40 inline-flex items-center focus-visible:outline-none"
 >
   <span
-    class="pointer-events-none mr-3 hidden sm:inline-flex items-center rounded-full border border-[#1e2c42] bg-[#0e1522]/95 px-3 py-1.5 font-mono text-xs text-[#d4d4d8] backdrop-blur-md opacity-0 translate-x-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
+    data-i18n="discord.label"
+    class="pointer-events-none mr-3 hidden sm:inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--bg-solid)] px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text)] opacity-0 translate-x-2 shadow-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"
   >
-    Discord
+    Soporte Discord
   </span>
 
+  <!-- Understated dark surface by default; reveals Discord brand color on hover/focus -->
   <span
-    class="flex h-14 w-14 items-center justify-center rounded-full bg-[#5865f2] text-white shadow-lg shadow-[#5865f2]/30 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:bg-[#4752c4] group-active:scale-[0.96] group-focus-visible:ring-2 group-focus-visible:ring-[#5865f2]/80 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[#080d14]"
+    class="flex h-13 w-13 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[#0b1523] text-[#8ea5b8] shadow-md backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:border-[#5865f2] group-hover:bg-[#5865f2] group-hover:text-white group-hover:shadow-lg group-hover:shadow-[#5865f2]/30 group-active:scale-[0.96] group-focus-visible:border-[#5865f2] group-focus-visible:bg-[#5865f2] group-focus-visible:text-white group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)] group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-[var(--bg)]"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="28"
-      height="22"
+      width="24"
+      height="19"
       viewBox="0 0 127.14 96.36"
       fill="currentColor"
       aria-hidden="true"

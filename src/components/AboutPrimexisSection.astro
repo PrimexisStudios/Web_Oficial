@@ -1,0 +1,154 @@
+<section
+  id="estudio"
+  aria-labelledby="about-heading"
+  class="relative border-t border-[var(--border)] py-24 sm:py-32"
+>
+  <div class="mx-auto max-w-[1400px] px-6 lg:px-10">
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+      <!-- Left editorial column -->
+      <div data-reveal class="lg:col-span-5">
+        <div class="inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 backdrop-blur-md">
+          <img
+            src="/images/primexis-ant-mark.jpg"
+            alt="Emblema hormiga de Primexis Studios"
+            width="22"
+            height="22"
+            class="h-5 w-5 rounded-full object-cover"
+          />
+          <span
+            data-i18n="about.eyebrow"
+            class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]"
+          >
+            Sobre Primexis Studios
+          </span>
+        </div>
+
+        <h2
+          id="about-heading"
+          data-i18n="about.heading"
+          class="mt-6 font-display text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl"
+        >
+          Construimos con el orden de una colonia
+        </h2>
+
+        <p data-i18n="about.lead" class="mt-6 text-lg leading-relaxed text-[var(--text-muted)]">
+          Como las hormigas que nos representan, diseñamos y moldeamos cada pieza con precisión y calma. Creamos plugins fiables, ligeros y fáciles de usar para comunidades de Minecraft en Paper, Spigot, Purpur y Folia, sin menús confusos ni desorden.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-open-contact
+            data-i18n="about.ctaContact"
+            class="inline-flex h-12 items-center justify-center rounded-full bg-[var(--accent)] px-7 text-sm font-semibold text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            Contactar al estudio
+          </button>
+
+          <a
+            href="https://discord.gg/VPCrtP7nzX"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="about.ctaDiscord"
+            class="inline-flex h-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-7 text-sm font-medium text-[var(--text)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            Soporte en Discord
+          </a>
+        </div>
+      </div>
+
+      <!-- Right translucent glass pillars + quick facts -->
+      <div class="flex flex-col justify-between gap-8 lg:col-span-7">
+        <div class="flex flex-col gap-4">
+          <div
+            data-reveal
+            style="--reveal-delay: 60ms"
+            class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 backdrop-blur-md transition-colors duration-200 hover:border-[var(--border-strong)]"
+          >
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">01</span>
+              <h3 data-i18n="about.p1Title" class="font-display text-lg font-medium text-[var(--text)]">
+                Sencillez para tu comunidad
+              </h3>
+            </div>
+            <p data-i18n="about.p1Desc" class="mt-2 pl-7 text-[15px] leading-relaxed text-[var(--text-muted)]">
+              Menús intuitivos, mensajes bilingües nativos en español e inglés y comandos limpios para administradores y jugadores.
+            </p>
+          </div>
+
+          <div
+            data-reveal
+            style="--reveal-delay: 120ms"
+            class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 backdrop-blur-md transition-colors duration-200 hover:border-[var(--border-strong)]"
+          >
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">02</span>
+              <h3 data-i18n="about.p2Title" class="font-display text-lg font-medium text-[var(--text)]">
+                Rendimiento real
+              </h3>
+            </div>
+            <p data-i18n="about.p2Desc" class="mt-2 pl-7 text-[15px] leading-relaxed text-[var(--text-muted)]">
+              Consultas asíncronas sobre SQLite WAL, MySQL o Cloudflare D1 para proteger los TPS de tu servidor en todo momento.
+            </p>
+          </div>
+
+          <div
+            data-reveal
+            style="--reveal-delay: 180ms"
+            class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 backdrop-blur-md transition-colors duration-200 hover:border-[var(--border-strong)]"
+          >
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">03</span>
+              <h3 data-i18n="about.p3Title" class="font-display text-lg font-medium text-[var(--text)]">
+                Guías y soporte directo
+              </h3>
+            </div>
+            <p data-i18n="about.p3Desc" class="mt-2 pl-7 text-[15px] leading-relaxed text-[var(--text-muted)]">
+              Cada plugin cuenta con su propia wiki paso a paso, alertas configurables en Discord y ayuda directa del estudio.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 concise technical specs -->
+        <dl
+          data-reveal
+          style="--reveal-delay: 220ms"
+          class="grid grid-cols-2 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 backdrop-blur-md sm:grid-cols-4 tabular-nums"
+        >
+          <div>
+            <dt data-i18n="about.stat1Label" class="text-xs text-[var(--text-faint)]">
+              En producción
+            </dt>
+            <dd data-i18n="about.stat1Value" class="mt-1 font-display text-xl font-semibold text-[var(--text)]">
+              3 Plugins
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="about.stat2Label" class="text-xs text-[var(--text-faint)]">
+              Compatibilidad Minecraft
+            </dt>
+            <dd data-i18n="about.stat2Value" class="mt-1 font-display text-xl font-semibold text-[var(--text)]">
+              1.21+
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="about.stat3Label" class="text-xs text-[var(--text-faint)]">
+              Idiomas nativos
+            </dt>
+            <dd data-i18n="about.stat3Value" class="mt-1 font-display text-xl font-semibold text-[var(--text)]">
+              ES · EN
+            </dd>
+          </div>
+          <div>
+            <dt data-i18n="about.stat4Label" class="text-xs text-[var(--text-faint)]">
+              Soporte directo
+            </dt>
+            <dd data-i18n="about.stat4Value" class="mt-1 font-display text-xl font-semibold text-[var(--accent)]">
+              Discord
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

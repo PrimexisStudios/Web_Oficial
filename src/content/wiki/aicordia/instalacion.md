@@ -1,55 +1,53 @@
 ---
-title: Instalación y vinculación del Relay
-description: Despliegue del Cloud Relay en Cloudflare Workers + D1, emisión de licencias y enlace con tu servidor Minecraft Paper.
-plugin: aicordia
-section: Primeros pasos
+title: "Instalación y enlace MCP"
+description: "Instalación del plugin JAR en 4 pasos, activación de licencia y configuración de plugins/Aicordia/config.yml."
+plugin: "aicordia"
+section: "Usuarios y Admins"
 order: 2
-updatedAt: 2026-12-01
+updatedAt: "2026-12-06"
 ---
 
-Aicordia se instala en tres pasos: desplegar el **Cloud Relay** en Cloudflare Workers, emitir una clave de licencia en Cloudflare D1 y vincular el plugin dentro de tu servidor Paper 1.21+ con Java 21.
+Configurar **Aicordia** en tu servidor requiere **Java 21+** en Minecraft `1.21+` (`Paper`, `Spigot`, `Purpur` o `Folia`).
 
-## 1. Despliegue del Cloud Relay en Cloudflare
+## Instalación en 4 pasos
 
-Desde la carpeta `relay/` del proyecto:
+1. Sube `Aicordia-1.0.0.jar` a la carpeta `/plugins/` de tu servidor e inicia el servidor.
+2. En el primer arranque se genera `/plugins/Aicordia/config.yml` con un `server-id` y un `auth-token` únicos.
+3. Si tu Relay tiene verificación de licencias activa, vincula tu clave ejecutando en el juego o consola:
+   ```text
+   /aicordia activate <tu-clave-licencia>
+   ```
+4. Ejecuta `/aicordia link` para obtener la URL exacta `/s/<serverId>/mcp` y el token Bearer listos para pegar en tu cliente MCP.
 
-```bash
-cd relay
-npm install
-npx wrangler d1 create aicordia-licenses
-# Copia el database_id generado en relay/wrangler.toml
-npx wrangler d1 migrations apply aicordia-licenses --remote
-npx wrangler secret put ADMIN_API_KEY
-npm run deploy
+## Ejemplo de configuración (`plugins/Aicordia/config.yml`)
+
+```yaml
+relay-url: "wss://aicordia-relay.aicordia.workers.dev"
+public-mcp-base-url: "https://aicordia-relay.aicordia.workers.dev"
+license-key: ""
+server-id: ""
+auth-token: ""
+
+security-mode: "safe" # readonly | safe | admin
+validate-yaml-on-write: true
+auto-backup-on-write: true
+max-backups: 50
+
+approvals:
+  enabled: true
+  timeout-seconds: 45
+  require-for-delete: true
+  require-for-commands: true
+  require-for-outside-plugins: true
+  auto-approve-commands:
+    - "save-all"
+    - "tps"
+    - "list"
+    - "pl"
+    - "plugins"
+
+plugin-installer:
+  enabled: true
+  max-size-mb: 100
+  allowed-domains: []
 ```
-
-## 2. Emisión de licencias con CLI
-
-Con el servicio desplegado puedes crear, listar o revocar licencias comerciales directamente desde `scripts/license-cli.mjs`:
-
-```bash
-node scripts/license-cli.mjs create "ClienteEjemplo" single 1
-node scripts/license-cli.mjs list
-node scripts/license-cli.mjs inspect <license_key>
-node scripts/license-cli.mjs revoke <license_key>
-node scripts/license-cli.mjs reset <license_key>
-```
-
-## 3. Instalación y enlace en Minecraft
-
-1. Compila el plugin o utiliza el artefacto `Aicordia-1.0.0.jar` ubicado en `plugin/build/libs/`:
-
-```bash
-cd plugin
-gradle build
-```
-
-2. Sube el archivo `.jar` a `/plugins/` y reinicia el servidor.
-3. Configura `relay-url` y `public-mcp-base-url` en `plugins/Aicordia/config.yml` si usas tu propio Worker, y ejecuta dentro del juego o consola:
-
-```text
-/aicordia activate <tu-clave-de-licencia>
-/aicordia link
-```
-
-El comando `/aicordia link` devuelve el endpoint MCP Streamable HTTP y el token de autenticación listos para registrar en tu agente de IA.

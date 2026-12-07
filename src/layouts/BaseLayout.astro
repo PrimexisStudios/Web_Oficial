@@ -1,24 +1,27 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import ContactDrawer from '../components/ContactDrawer.astro';
 import FloatingDiscord from '../components/FloatingDiscord.astro';
+import AntColonyCanvas from '../components/AntColonyCanvas.astro';
 
 interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  fullBleedHero?: boolean;
 }
 
-const { title, description, ogImage = '/og-image.svg' } = Astro.props;
+const { title, description, ogImage = '/og-image.svg', fullBleedHero = false } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://primexisstudios.com').toString();
 const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com').toString();
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark" data-lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,7 +29,16 @@ const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com'
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#080D14" />
+    <meta name="theme-color" content="#060d16" />
+
+    <ClientRouter />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -38,16 +50,52 @@ const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com'
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
 
+    <script is:inline>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem('primexis-theme');
+          const theme =
+            savedTheme === 'light' || savedTheme === 'dark'
+              ? savedTheme
+              : 'dark';
+          const savedLang = localStorage.getItem('primexis-lang');
+          const lang =
+            savedLang === 'en' || savedLang === 'es'
+              ? savedLang
+              : 'es';
+
+          const root = document.documentElement;
+          root.dataset.theme = theme;
+          root.dataset.lang = lang;
+          root.lang = lang;
+
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', theme === 'light' ? '#f3f8fa' : '#060d16');
+          }
+        } catch {
+          // Safe fallback
+        }
+      })();
+    </script>
+
     <slot name="head" />
   </head>
-  <body class="bg-[#080d14] text-white font-sans antialiased">
-    <div class="studio-backdrop" aria-hidden="true"></div>
-    <div class="studio-dot-grid" aria-hidden="true"></div>
-    <div class="studio-grain" aria-hidden="true"></div>
+  <body class="bg-[var(--bg)] text-[var(--text)] font-sans antialiased">
+    <!-- Living aquamarine aurora + ordered ant colony canvas (persisted across pages) -->
+    <div transition:persist="studio-aurora" class="studio-aurora" aria-hidden="true">
+      <div class="studio-aurora-orb studio-aurora-orb--one"></div>
+      <div class="studio-aurora-orb studio-aurora-orb--two"></div>
+      <div class="studio-aurora-orb studio-aurora-orb--three"></div>
+    </div>
+    <div transition:persist="studio-grid" class="studio-grid" aria-hidden="true"></div>
+    <AntColonyCanvas />
+    <div transition:persist="studio-grain" class="studio-grain" aria-hidden="true"></div>
 
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+      data-i18n="nav.skip"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--accent-ink)]"
     >
       Saltar al contenido principal
     </a>
@@ -57,105 +105,204 @@ const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com'
     <ContactDrawer />
     <FloatingDiscord />
 
-    <main id="contenido" class="relative z-10 pt-24">
+    <main
+      id="contenido"
+      transition:name="page-content"
+      class:list={['relative z-10', fullBleedHero ? 'pt-14' : 'pt-18']}
+    >
       <slot />
     </main>
 
     <Footer />
 
     <script>
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      import { TRANSLATIONS, type Lang, type Theme } from '../i18n/translations';
 
-      // Scroll reveal observer with stagger support
-      const revealEls = document.querySelectorAll('[data-reveal]');
-      if (revealEls.length > 0) {
-        if (prefersReduced) {
-          revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
-        } else {
-          const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.setAttribute('data-reveal', 'visible');
-                  observer.unobserve(entry.target);
-                }
-              });
-            },
-            { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
-          );
-
-          revealEls.forEach((el) => revealObserver.observe(el));
+      declare global {
+        interface Window {
+          __primexisSetTheme?: (theme: Theme) => void;
+          __primexisSetLang?: (lang: Lang) => void;
+          __primexisBaseBound?: boolean;
         }
       }
 
-      // Tabular numeric counter reveal
-      const counterEls = document.querySelectorAll('[data-counter]') as NodeListOf<HTMLElement>;
-      if (counterEls.length > 0) {
-        const setFinalValue = (el: HTMLElement) => {
-          const target = Number(el.dataset.counter ?? '0');
-          const suffix = el.dataset.counterSuffix ?? '';
-          el.textContent = `${target}${suffix}`;
-        };
-
-        if (prefersReduced) {
-          counterEls.forEach(setFinalValue);
-        } else {
-          const counterObserver = new IntersectionObserver(
-            (entries, observer) => {
-              entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const el = entry.target as HTMLElement;
-                const target = Number(el.dataset.counter ?? '0');
-                const suffix = el.dataset.counterSuffix ?? '';
-                const start = performance.now();
-                const duration = 650;
-
-                const tick = (now: number) => {
-                  const t = Math.min(1, (now - start) / duration);
-                  const eased = 1 - Math.pow(1 - t, 3);
-                  el.textContent = `${Math.round(eased * target)}${suffix}`;
-                  if (t < 1) {
-                    window.requestAnimationFrame(tick);
-                  } else {
-                    el.textContent = `${target}${suffix}`;
-                  }
-                };
-                window.requestAnimationFrame(tick);
-                observer.unobserve(el);
-              });
-            },
-            { threshold: 0.4 }
-          );
-
-          counterEls.forEach((el) => counterObserver.observe(el));
-        }
+      function getCurrentTheme(): Theme {
+        return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
       }
 
-      // Interactive 3D tilt (desktop fine pointer only, rAF-throttled)
-      const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
-      if (hasFinePointer && !prefersReduced) {
-        document.querySelectorAll('[data-tilt]').forEach((surface) => {
-          const el = surface as HTMLElement;
-          let rafId = 0;
+      function getCurrentLang(): Lang {
+        return document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+      }
 
-          el.addEventListener('pointermove', (event: PointerEvent) => {
-            if (rafId) return;
-            rafId = window.requestAnimationFrame(() => {
-              rafId = 0;
-              const rect = el.getBoundingClientRect();
-              const x = (event.clientX - rect.left) / rect.width - 0.5;
-              const y = (event.clientY - rect.top) / rect.height - 0.5;
-              const rotateY = (x * 6).toFixed(2);
-              const rotateX = (-y * 6).toFixed(2);
-              el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
-            });
-          });
-
-          el.addEventListener('pointerleave', () => {
-            el.style.transform = '';
-          });
+      function syncThemeControls(theme: Theme) {
+        const root = document.documentElement;
+        root.dataset.theme = theme;
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', theme === 'light' ? '#f3f8fa' : '#060d16');
+        }
+        document.querySelectorAll('[data-set-theme]').forEach((btn) => {
+          const active = (btn as HTMLElement).dataset.setTheme === theme;
+          btn.setAttribute('aria-pressed', String(active));
         });
       }
+
+      function applyLanguageToDoc(doc: Document, lang: Lang) {
+        const dict = TRANSLATIONS[lang] ?? TRANSLATIONS.es;
+        doc.documentElement.dataset.lang = lang;
+        doc.documentElement.lang = lang;
+
+        doc.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = (el as HTMLElement).dataset.i18n;
+          if (key && dict[key]) {
+            el.textContent = dict[key];
+          }
+        });
+
+        doc.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = (el as HTMLElement).dataset.i18nAria;
+          if (key && dict[key]) {
+            el.setAttribute('aria-label', dict[key]);
+          }
+        });
+
+        doc.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = (el as HTMLElement).dataset.i18nPlaceholder;
+          if (key && dict[key]) {
+            (el as HTMLInputElement | HTMLTextAreaElement).placeholder = dict[key];
+          }
+        });
+
+        doc.querySelectorAll('[data-set-lang]').forEach((btn) => {
+          const active = (btn as HTMLElement).dataset.setLang === lang;
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function applyLanguage(lang: Lang) {
+        applyLanguageToDoc(document, lang);
+      }
+
+      function initPageVisuals() {
+        syncThemeControls(getCurrentTheme());
+        applyLanguage(getCurrentLang());
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealEls = document.querySelectorAll('[data-reveal]');
+        if (revealEls.length > 0) {
+          if (prefersReduced) {
+            revealEls.forEach((el) => el.setAttribute('data-reveal', 'visible'));
+          } else {
+            const revealObserver = new IntersectionObserver(
+              (entries, observer) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.setAttribute('data-reveal', 'visible');
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+            );
+            revealEls.forEach((el) => {
+              if (el.getAttribute('data-reveal') !== 'visible') {
+                revealObserver.observe(el);
+              }
+            });
+          }
+        }
+
+        const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+        if (hasFinePointer && !prefersReduced) {
+          document.querySelectorAll('[data-tilt]').forEach((surface) => {
+            const el = surface as HTMLElement;
+            if (el.dataset.tiltBound === '1') return;
+            el.dataset.tiltBound = '1';
+            let rafId = 0;
+
+            el.addEventListener('pointermove', (event: PointerEvent) => {
+              if (rafId) return;
+              rafId = window.requestAnimationFrame(() => {
+                rafId = 0;
+                const rect = el.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                const rotateY = (x * 4).toFixed(2);
+                const rotateX = (-y * 4).toFixed(2);
+                el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01,1.01,1.01)`;
+              });
+            });
+
+            el.addEventListener('pointerleave', () => {
+              el.style.transform = '';
+            });
+          });
+        }
+      }
+
+      if (!window.__primexisBaseBound) {
+        window.__primexisBaseBound = true;
+
+        window.__primexisSetTheme = (theme: Theme) => {
+          try {
+            localStorage.setItem('primexis-theme', theme);
+          } catch {
+            // ignore
+          }
+          syncThemeControls(theme);
+          window.dispatchEvent(new CustomEvent('primexis:themechange', { detail: { theme } }));
+        };
+
+        window.__primexisSetLang = (lang: Lang) => {
+          try {
+            localStorage.setItem('primexis-lang', lang);
+          } catch {
+            // ignore
+          }
+          applyLanguage(lang);
+          window.dispatchEvent(new CustomEvent('primexis:langchange', { detail: { lang } }));
+        };
+
+        document.addEventListener('click', (event) => {
+          const target = event.target as HTMLElement | null;
+          const themeBtn = target?.closest('[data-set-theme]') as HTMLElement | null;
+          if (themeBtn) {
+            const next = themeBtn.dataset.setTheme === 'light' ? 'light' : 'dark';
+            window.__primexisSetTheme?.(next);
+            return;
+          }
+          const langBtn = target?.closest('[data-set-lang]') as HTMLElement | null;
+          if (langBtn) {
+            const next = langBtn.dataset.setLang === 'en' ? 'en' : 'es';
+            window.__primexisSetLang?.(next);
+          }
+        });
+
+        // Copy active theme/lang & pre-translate incoming document BEFORE DOM swap so zero flicker occurs
+        document.addEventListener('astro:before-swap', (event: any) => {
+          const newDoc = event.newDocument as Document | undefined;
+          if (!newDoc) return;
+          const activeTheme = getCurrentTheme();
+          const activeLang = getCurrentLang();
+          newDoc.documentElement.dataset.theme = activeTheme;
+          newDoc.documentElement.dataset.lang = activeLang;
+          newDoc.documentElement.lang = activeLang;
+          newDoc.querySelectorAll('[data-set-theme]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String((btn as HTMLElement).dataset.setTheme === activeTheme));
+          });
+          applyLanguageToDoc(newDoc, activeLang);
+          const nextMeta = newDoc.querySelector('meta[name="theme-color"]');
+          if (nextMeta) {
+            nextMeta.setAttribute('content', activeTheme === 'light' ? '#f3f8fa' : '#060d16');
+          }
+          document.body.style.overflow = '';
+          document.documentElement.style.overflow = '';
+        });
+
+        document.addEventListener('astro:page-load', initPageVisuals);
+      }
+
+      initPageVisuals();
     </script>
   </body>
 </html>

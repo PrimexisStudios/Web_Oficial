@@ -1,0 +1,84 @@
+---
+import PhIcon from './PhIcon.astro';
+---
+
+<section
+  id="hero"
+  aria-labelledby="studio-hero-title"
+  class="relative flex min-h-[calc(100dvh-4rem)] flex-col items-center justify-center px-6 py-20 text-center"
+>
+  <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
+    <!-- Minimalist studio emblem + eyebrow pill -->
+    <div
+      data-reveal
+      class="inline-flex items-center gap-3 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-1.5 backdrop-blur-md"
+    >
+      <img
+        src="/images/primexis-ant-mark.jpg"
+        alt="Emblema de hormiga de Primexis Studios"
+        width="22"
+        height="22"
+        class="h-5 w-5 rounded-full object-cover"
+      />
+      <span
+        data-i18n="hero.badge"
+        class="font-mono text-xs uppercase tracking-widest text-[var(--accent)]"
+      >
+        Estudio de desarrollo para Minecraft
+      </span>
+    </div>
+
+    <!-- Imposing display headline -->
+    <h1
+      id="studio-hero-title"
+      data-i18n="hero.title"
+      data-reveal
+      style="--reveal-delay: 80ms"
+      class="hero-title-gradient mt-7 font-display text-5xl font-semibold tracking-[-0.04em] leading-[0.98] sm:text-7xl md:text-[84px]"
+    >
+      Primexis Studios
+    </h1>
+
+    <!-- Simple, welcoming public subtitle -->
+    <p
+      data-i18n="hero.subtitle"
+      data-reveal
+      style="--reveal-delay: 140ms"
+      class="mt-6 max-w-2xl text-lg text-[var(--text-muted)] sm:text-xl"
+    >
+      Creamos plugins elegantes, rápidos y claros que moldean tu servidor de Minecraft sin caos.
+    </p>
+
+    <!-- Focused CTA pair -->
+    <div
+      data-reveal
+      style="--reveal-delay: 200ms"
+      class="mt-10 flex flex-wrap items-center justify-center gap-4"
+    >
+      <a
+        href="#productos"
+        class="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-8 text-sm font-semibold text-[var(--accent-ink)] shadow-lg shadow-[var(--accent)]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+      >
+        <span data-i18n="hero.ctaCatalog">Explorar plugins</span>
+        <PhIcon name="arrow-down" size={16} />
+      </a>
+
+      <a
+        href="/wiki"
+        class="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-8 text-sm font-medium text-[var(--text)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--bg-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+      >
+        <PhIcon name="book-open" size={16} />
+        <span data-i18n="hero.ctaWikis">Ver documentación</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Quiet scroll cue -->
+  <a
+    href="#productos"
+    class="mt-16 inline-flex items-center gap-2 font-mono text-xs text-[var(--text-faint)] transition-colors duration-200 hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-full px-3 py-1"
+  >
+    <span data-i18n="hero.scrollCue">Desliza para descubrir</span>
+    <PhIcon name="caret-down" size={14} class="text-[var(--accent)]" />
+  </a>
+</section>

@@ -9,41 +9,45 @@ import PhIcon from '../components/PhIcon.astro';
 >
   <section class="mx-auto max-w-3xl px-6 py-24 text-center">
     <img
-      src="/images/primexis-logo.jpg"
+      src="/images/primexis-ant-mark.jpg"
       alt="Emblema oficial de Primexis Studios"
       width="80"
       height="80"
-      class="mx-auto mb-6 h-20 w-20 rounded-2xl border border-[#1e2c42] object-cover"
+      class="mx-auto mb-6 h-20 w-20 rounded-2xl border border-[var(--border)] bg-[#060d16] object-cover"
     />
 
     <span
-      class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-1 font-mono text-xs text-[#2ee6c5]"
+      class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-1 font-mono text-xs text-[var(--accent)]"
     >
-      <PhIcon name="warning-circle" size={14} />
       <span>Error 404</span>
     </span>
 
-    <h1 class="mt-6 text-4xl font-semibold tracking-tight text-white md:text-5xl">
-      No encontramos esta página
+    <h1 class="mt-6 font-display text-4xl font-medium tracking-tight text-[var(--text)] md:text-5xl">
+      <span class="lang-es">No encontramos esta página</span>
+      <span class="lang-en">Page not found</span>
     </h1>
-    <p class="mx-auto mt-4 max-w-[520px] text-base text-[#a1a1aa]">
-      La ruta o artículo de wiki que solicitaste pudo haber cambiado de sección. Regresa al catálogo principal o busca en el centro de documentación.
+    <p class="mx-auto mt-4 max-w-[520px] text-base text-[var(--text-muted)]">
+      <span class="lang-es">
+        La ruta o artículo de wiki que solicitaste pudo haber cambiado de sección. Regresa al catálogo principal o busca en el centro de documentación.
+      </span>
+      <span class="lang-en">
+        The route or wiki chapter you requested may have moved. Head back to the main catalog or browse our technical documentation hub.
+      </span>
     </p>
 
     <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
       <a
         href="/"
-        class="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-base font-semibold text-black transition-colors duration-300 hover:bg-[#e4e4e7]"
+        class="inline-flex h-12 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[var(--accent-hover)]"
       >
-        <PhIcon name="arrow-left" size={16} />
-        <span>Volver al inicio</span>
+        <span data-i18n="wiki.backHome">Volver al inicio</span>
       </a>
       <a
         href="/wiki"
-        class="inline-flex items-center gap-2 rounded-lg border border-[#1e2c42] bg-[#0e1522] px-3 py-2 text-base font-semibold text-white transition-colors duration-300 hover:border-[#2d405e] hover:bg-[#152033]"
+        class="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-6 text-sm font-medium text-[var(--text)] transition-colors duration-200 hover:bg-[var(--bg-subtle)]"
       >
         <PhIcon name="book-open" size={16} />
-        <span>Ir a las wikis</span>
+        <span data-i18n="nav.wikis">Wikis</span>
       </a>
     </div>
   </section>
