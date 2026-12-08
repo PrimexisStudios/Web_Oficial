@@ -7,6 +7,8 @@ import CommandPalette from '../components/CommandPalette.astro';
 import ContactDrawer from '../components/ContactDrawer.astro';
 import FloatingDiscord from '../components/FloatingDiscord.astro';
 import AntColonyCanvas from '../components/AntColonyCanvas.astro';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 
 interface Props {
   title: string;
@@ -32,6 +34,8 @@ const fullOgImage = new URL(ogImage, Astro.site ?? 'https://primexisstudios.com'
     <meta name="theme-color" content="#060d16" />
 
     <ClientRouter />
+    <Analytics />
+    <SpeedInsights />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
